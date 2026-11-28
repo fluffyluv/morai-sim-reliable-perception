@@ -1,0 +1,150 @@
+{
+  "schema": "final_selected_scene_acquisition_timing_audit_v1",
+  "audit_date": "2026-11-15",
+  "metric_ko": "최종 채택 장면의 장면 단위 취득·검사 실행시간 합계",
+  "definition": "Sum duration_sec once for each of the 30,750 final accepted scene observations.",
+  "total_scenes": 30750,
+  "unique_scene_ids": 30750,
+  "unique_raw_roots": 30750,
+  "unique_source_cell_ids": 30750,
+  "sum_sec": 149984.0932817459,
+  "sum_hours": 41.66224813381831,
+  "mean_scene_sec": 4.877531488837265,
+  "median_scene_sec": 4.408594965934753,
+  "regular_30000_sec": 146451.14264202118,
+  "supplement_750_sec": 3532.9506397247314,
+  "collector": "dataset/morai_od/scripts/run_base5_capture.py",
+  "collector_sha256": "e71c7ffbeae323262364102002d765e3f81c64648834628387c789010188ecf4",
+  "collector_timer_start_line": 285,
+  "collector_duration_record_line": 687,
+  "includes": [
+    "scene and network-sidecar preparation within scene loop",
+    "scenario loading and stationary/motion wait",
+    "sensor acquisition and raw preservation",
+    "native sensor/GT QA and evidence writes before duration field"
+  ],
+  "excludes": [
+    "nonselected/rejected/repeated capture attempts",
+    "outer source generation and batch startup/preflight/hash checks",
+    "inter-scene parking/cleanup and ledger/status bookkeeping after duration field",
+    "program pauses, human/development waiting",
+    "JPEG conversion, export, compression, transfer, training"
+  ],
+  "complete_campaign_time_available": false,
+  "calendar_elapsed_time_available": false,
+  "limitations": [
+    "Do not describe this sum as complete end-to-end acquisition time or observed net acquisition throughput.",
+    "Campaign elapsed counters can omit runtime of imported sibling captures; some final counters are not retained locally.",
+    "Multiple collection hosts and parallel operation; duration sums are not calendar elapsed time.",
+    "Per-scene timers use host time.time() deltas, not an independently synchronized external clock.",
+    "No manual baseline: no quantified labor saving or acquisition speedup is established."
+  ],
+  "source_files_unchanged_during_audit": true,
+  "cohorts": [
+    {
+      "cohort": "Sunny11",
+      "scenes": 5000,
+      "ledger": "artifacts/evaluation/base5_sunny11_training_retrieved_261019_v1/provenance/selected_ledger.jsonl",
+      "ledger_sha256": "5f194f7bc188aeae65df259767a13be3d45cbfcd27821d24eebef6095883b996",
+      "selected_scene_duration_sum_sec": 24213.033642053604,
+      "hours": 6.725842678348223,
+      "mean_scene_sec": 4.842606728410721,
+      "excluded_rows": []
+    },
+    {
+      "cohort": "Sunny13",
+      "scenes": 5000,
+      "ledger": "artifacts/evaluation/base5_sunny13_training_retrieved_261018_v1/provenance/selected_ledger.jsonl",
+      "ledger_sha256": "516419ed47c6a0b1b2089c85251638421d0a04dbb29891cdd4f241d0c28e716c",
+      "selected_scene_duration_sum_sec": 24016.127371311188,
+      "hours": 6.671146492030886,
+      "mean_scene_sec": 4.803225474262238,
+      "excluded_rows": []
+    },
+    {
+      "cohort": "Sunny15",
+      "scenes": 5000,
+      "ledger": "artifacts/evaluation/base5_sunny15_completion_261018/last_cell_v1/selected_ledger.jsonl",
+      "ledger_sha256": "e2e60a9b792c03f9f1dcfa113a3fe647da7d9476c3257079d0ea2858af3f47a9",
+      "selected_scene_duration_sum_sec": 24496.040217876434,
+      "hours": 6.804455616076788,
+      "mean_scene_sec": 4.899208043575287,
+      "excluded_rows": []
+    },
+    {
+      "cohort": "Foggy11",
+      "scenes": 5000,
+      "ledger": "artifacts/evaluation/base5_foggy11_completion_261021/weather_corrected_5000_v2/selected_ledger.jsonl",
+      "ledger_sha256": "a7bd3fd17dbb41252920a2b5d7be21af7274e4f639f70701ee84cf54e4209ad9",
+      "selected_scene_duration_sum_sec": 24679.950385570526,
+      "hours": 6.85554177376959,
+      "mean_scene_sec": 4.935990077114106,
+      "excluded_rows": []
+    },
+    {
+      "cohort": "Foggy13_supported_original",
+      "scenes": 4999,
+      "ledger": "artifacts/evaluation/base5_foggy13_completion_261020/flexible_last_walking_v7/selected_ledger.jsonl",
+      "ledger_sha256": "8f9eed654e6e41f2e402b034144a5dce0b0972d080340a7e8a5120650062a9ff",
+      "selected_scene_duration_sum_sec": 24715.855336666107,
+      "hours": 6.865515371296141,
+      "mean_scene_sec": 4.944159899313084,
+      "excluded_rows": [
+        {
+          "id": "foggy13_sunny13_sunny11_b5v2_00001",
+          "duration_sec": 6.142158508300781
+        }
+      ]
+    },
+    {
+      "cohort": "Foggy13_replacement",
+      "scenes": 1,
+      "ledger": "artifacts/evaluation/base5_foggy13_terminal_one_261021_v1/native_capture_v1/selected_ledger.jsonl",
+      "ledger_sha256": "ffad255ec9e6e169cfcd1603ffa8ddfef3fc9e1613360608785c7b3225e4a313",
+      "selected_scene_duration_sum_sec": 6.433457136154175,
+      "hours": 0.001787071426709493,
+      "mean_scene_sec": 6.433457136154175,
+      "excluded_rows": []
+    },
+    {
+      "cohort": "Foggy15",
+      "scenes": 5000,
+      "ledger": "artifacts/evaluation/base5_foggy15_training_retrieved_261021_v1/dataset/provenance/original_selected_ledger.jsonl",
+      "ledger_sha256": "bbae86f046f4545cb3cac8b7c52c05360e2a68b1945a6ae11c9e0fe3de07b774",
+      "selected_scene_duration_sum_sec": 24323.702231407166,
+      "hours": 6.756583953168657,
+      "mean_scene_sec": 4.864740446281433,
+      "excluded_rows": []
+    },
+    {
+      "cohort": "Supplement_sunny11",
+      "scenes": 250,
+      "ledger": "artifacts/evaluation/base5_sunny_supplement_training_retrieved_261021_v1/sunny11/provenance/selected_ledger.jsonl",
+      "ledger_sha256": "897689652430df80caa0890f8270d8b5be7158a9082a3e3b39ef850b98fa808b",
+      "selected_scene_duration_sum_sec": 1176.3066637516022,
+      "hours": 0.32675185104211174,
+      "mean_scene_sec": 4.705226655006409,
+      "excluded_rows": []
+    },
+    {
+      "cohort": "Supplement_sunny13",
+      "scenes": 250,
+      "ledger": "artifacts/evaluation/base5_sunny_supplement_training_retrieved_261021_v1/sunny13/provenance/selected_ledger.jsonl",
+      "ledger_sha256": "a73b6981ad05a117cdb46459f4ec331280f7966a08151580c967ae15d0452ebe",
+      "selected_scene_duration_sum_sec": 1173.3458502292633,
+      "hours": 0.32592940284146205,
+      "mean_scene_sec": 4.693383400917053,
+      "excluded_rows": []
+    },
+    {
+      "cohort": "Supplement_sunny15",
+      "scenes": 250,
+      "ledger": "artifacts/evaluation/base5_sunny_supplement_training_retrieved_261021_v1/sunny15/provenance/selected_ledger.jsonl",
+      "ledger_sha256": "a27fab57b5b4c0b3510d00adcfecc1966f5abe1cb36ee4f1b79240ce3cdb7764",
+      "selected_scene_duration_sum_sec": 1183.298125743866,
+      "hours": 0.32869392381774054,
+      "mean_scene_sec": 4.733192502975464,
+      "excluded_rows": []
+    }
+  ]
+}

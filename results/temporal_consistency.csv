@@ -1,0 +1,9 @@
+diagnostic,case,before,after,unit,scope
+id_replacement_candidates,pedestrians_same_direction,4,0,count,351 input frames and 906 output ticks; proximity-based diagnostic
+id_replacement_candidates,pedestrians_opposite_direction,1,0,count,354 input frames and 907 output ticks; proximity-based diagnostic
+multi_id_ticks,pedestrians_same_direction,138,15,output_ticks,More than one nearby ID for one reference object
+mean_xy_error,pedestrians_same_direction,0.17626,0.17849,m,Association-ranking replay
+false_dynamic_time,stationary_pedestrian_main_track,2.614,0.951,s,Separate motion-classification replay; false extra track remains
+vehicle_correspondence_recall,14_scene_tracker_replay,80.26,85.86,percent,2 m match; 5822 eligible inputs of 5986
+vehicle_correspondence_precision,14_scene_tracker_replay,98.14,96.88,percent,Same 14-scene correspondence evaluation
+retained_avoidance_entries,stationary_box_fixed_ego,3,1,count,Planner response replay; not a closed-loop driving success

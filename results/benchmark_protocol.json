@@ -1,0 +1,24 @@
+{
+  "source_path": "artifacts/evaluation/bevfusion/portfolio_5060ti_261109_v1/SUMMARY.json",
+  "source_sha256": "c65a42b3c8cc9c5c448663b6d6d5a1f2ac181874b9a4fcc96a36d5ece9b93a63",
+  "benchmark_source_revision": "5a2c780e74648d5c3dac5d4313c78849d4a04489",
+  "gpu": "RTX 5060 Ti 16 GB",
+  "validation_frames": 4614,
+  "independent_test": false,
+  "unique_latency_scenes": 96,
+  "measurements_per_setting": 384,
+  "timing_boundary": "In-memory JPEG preprocessing to GPU inference to CPU raw boxes",
+  "excluded": [
+    "disk reading",
+    "ROS/LAN transfer",
+    "tracking",
+    "planning",
+    "control"
+  ],
+  "practical_baseline": "parallel",
+  "final_variant": "trt_head",
+  "original_variant": "Diagnostic restored pooling; not original-paper or historical first-model runtime",
+  "changes_between_E25_and_E12": "Data, image resolution, training, and runtime settings; not an isolated ablation",
+  "strict_output_parity_passed": false,
+  "strict_parity_failure": "Pedestrian score difference exceeded the strict numerical tolerance"
+}
