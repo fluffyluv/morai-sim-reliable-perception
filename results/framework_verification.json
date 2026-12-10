@@ -1,14 +1,20 @@
 {
   "verification_date": "2026-12-11",
-  "implementation_revision": "2aaf89c46856c639452cd16578efd538267c0845",
+  "implementation_revision": "66158ccc1215c4160cfe43a426c45511820facfe",
   "scope": "Public extraction software checks, not repeated paper metrics or a new connected MORAI driving experiment.",
   "cpu": {
     "isolated_python": "3.8",
-    "tests_passed": 106,
+    "tests_passed": 107,
     "pip_check_passed": true,
     "github_actions_python": ["3.8", "3.11"],
     "github_actions_passed": true,
-    "source_and_private_payload_audits_passed": true
+    "source_and_private_payload_audits_passed": true,
+    "additional_minimal_python310_container": {
+      "tests_passed_before_new_font_regression_test": 106,
+      "pip_check_passed": true,
+      "live_dependencies_imported": true,
+      "no_system_fonts_required": true
+    }
   },
   "package": {
     "sdist_and_wheel_built": true,
