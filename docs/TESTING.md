@@ -8,7 +8,11 @@ on 2026-12-10 after correcting the workstation clock. See [the port record](MRP_
 
 The compact machine-readable summary is
 [`framework_verification.json`](../results/framework_verification.json).
-The current online extension passed **339 CPU tests** and a clean core-wheel
+The current candidate passed **349 CPU tests**. Its independent GPU-image build,
+new parked MRP capture, initial-reconnect recovery and live freshness failures
+are recorded in [`release_qualification.json`](../results/release_qualification.json).
+That image was built on the same workstation, not a second physical machine.
+The preceding online revision passed 339 CPU tests and a clean core-wheel
 installation outside the checkout. Its source hashes, parked ROS sensor/model
 check and remaining issues are in
 [`online_verification.json`](../results/online_verification.json).
@@ -44,6 +48,9 @@ morai-rp validate --config configs/validation/replay.json \
 
 | Check | Evidence and boundary |
 | --- | --- |
+| Independent public-source GPU image | Pinned public base, uncached project builds, new MMCV/BEVFusion operations; synthetic training/validation/save, strict E12 inference on three new MRP captures and two stdio requests passed execution checks. No retained ops were mounted. Small numerical differences prevent a bitwise-parity claim. |
+| MRP network recovery and repeat loads | After reconnecting both Ego network panels, two six-load runs and a three-scene native campaign completed without per-scene manual reconnects. Restarting the bridge did not automatically reconnect MRP during the observed window; its Connected label was stale. Vendor root cause is not established. |
+| New-image live freshness | The unchanged 0.5 s output-age policy published zero frames in this session. A separately labelled 1.0 s parked transport diagnostic delivered three independently validated packets. This is not a latency improvement or control qualification. |
 | Collector generation/export and validation engine | Automated CPU tests: layout-group splits, resume identities, missing/corrupt native files, PNG validity, native GT geometry, classification and cleanup cases |
 | External-stack contract | CPU schema, receipt identity/freshness and mocked controller-start ordering checks; a read-only connected MRP probe also confirmed actual Ego/Collision types and fresh message receipts. It did not test online BEVFusion-to-planner delivery. |
 | 3D detection payload | CPU validation/conversion checks for native-LiDAR frame, geometric-center 7D boxes, classes, scores and caller-supplied acquisition-time provenance. No live inference node or acquisition-latency measurement was tested by this schema check. |
@@ -73,8 +80,8 @@ The GPU environment, input provenance and untested optimization paths are in
 - Visual GT/projection and physical actor-placement review for each new sensor,
   map and asset profile. Passing the three-scene acquisition lifecycle does not
   establish the correctness or visibility of every native label.
-- A complete clean build of the GPU image. GPU executions used an existing
-  compatible development image with the new public source mounted read-only.
+- Qualification on a second physical machine, other CUDA targets and a user's
+  driver/sensor setup. The new image was built independently on the same host.
 - Review of the user's assets, sensor calibration, point intensity range,
   visibility, ground placement and scene diversity.
 - Multi-epoch training and appropriate validation data for the user's build.

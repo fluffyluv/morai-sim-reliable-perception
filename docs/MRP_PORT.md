@@ -23,7 +23,33 @@ setup. A live stack may also require GNSS/IMU, odometry/TF and explicit control
 mode/gear selection. The framework does not create these from evaluator
 telemetry automatically.
 
-## Connected check on 2026-12-10
+## Subsequent independent-image check on 2026-12-11
+
+The public GPU recipe was built from its public pinned base and source
+dependencies, without retained compiled operations. Through a separately built
+transport container, the host core captured vehicle, pedestrian and mixed
+layouts 3/3, verified native files, resumed without another capture, exported
+inputs and ran strict-checkpoint GPU inference. This remains parked component
+qualification, not a rerun of the paper's results.
+
+Two six-load sequences retained command subscriptions after initial manual
+connection. A bridge restart left MRP showing Connected without fresh Ego or
+command subscriptions; reconnecting **both** Ego network panels restored them.
+This supports the [recovery procedure](TROUBLESHOOTING.md#mrp-and-ros-connection),
+not a claim that the simulator reconnect bug is universally fixed. Stem-only
+and `.json` names both worked in the initialized connection. The adapter now
+sends explicit `.json` names and retries only a definite missing-Park-service
+response inside the original deadline; it never blindly retries timeouts.
+
+The new image also processed actual ROS sensor bundles. The default 0.5 s
+publication-age policy expired every result in this loaded session. An explicit
+1.0 s parked diagnostic delivered three checked packets, with the default
+configuration unchanged. It establishes transport, not a useful control budget
+or planner-ready perception. Details, including failed trials and numerical
+offline/stdio differences, are in the
+[new qualification record](../results/release_qualification.json).
+
+## Earlier connected check on 2026-12-10
 
 A licensed MRP `26.R1.H3` session with Ioniq5 on K-City was connected to the
 matching ROS bridge. With Ego in P at rest, two native saves completed: a

@@ -1,0 +1,391 @@
+{
+  "schema_version": 1,
+  "verification_date": "2026-12-11",
+  "date_timezone": "Asia/Seoul",
+  "scope": "Same-workstation public-source image build, parked MRP capture and detector transport qualification; not driving or accuracy",
+  "source_sha256": {
+    "src/morai_reliable/simulator/mrp.py": "ee2c52e1eba0a45ac2193c7867374b316b635ae3e6a8eb39428bc649f623ccc2",
+    "docker/rosbridge/Dockerfile": "4635e2a6aa71eb8ea828882132843fc2107e86088086c322e10f79fbb8d24a02",
+    "docker/rosbridge/entrypoint.sh": "070c9a3a5c88a5045bad4d7d3aa719f18782f9ee204739d4bf48a523e563bf36",
+    "docker/rosbridge/bind_interface.py": "0c365cf29c698956bd117d09ed4bebbc4e0f5dc81e320352817eb985b42940b8",
+    "integrations/bevfusion/Dockerfile": "d6a4a40300416a9e2116245b3d4a85825472d21061101a1313161ef63eec3102",
+    "integrations/bevfusion/run.py": "87437fb7bdc5626762ddecf49137d91c87c63898e159f4f3b6a94a8da6d82c80",
+    "integrations/bevfusion/serve.py": "d8ace4ff1ef051786f06e751e57f954a980b137f3df9c47e8c138831f30d3b88",
+    "integrations/bevfusion/configs/morai_reference.py": "3b88132cd1b1684b6497fe441359abfeac48771889f83dc003bebfe2528febd4"
+  },
+  "cpu": {
+    "tests_passed": 349,
+    "python": "3.8",
+    "inputs": "Synthetic/mocked regression fixtures",
+    "pip_check": "passed",
+    "new_cases": "Transport listener/bootstrap; bounded Park-service absence retry; explicit scenario filenames and recovery hint"
+  },
+  "core_package": {
+    "passed": true,
+    "core_python_files_equal": 30,
+    "wheel_bytes": 97826,
+    "wheel_sha256": "05b8dc04f5d8deb95f47306e60dfda67c3a0db0068c31c0623b3717be53a6398",
+    "noneditable": true,
+    "outside_checkout": true,
+    "pythonpath_unset": true,
+    "optional_ros_ml_export_packages_absent": true,
+    "pip_check": "passed",
+    "replay_verdicts": [
+      "SUCCESS",
+      "COLLISION",
+      "STANDSTILL",
+      "INCOMPLETE_REPLAY"
+    ],
+    "notices": "checked separately with check_distributions.py"
+  },
+  "gpu_image": {
+    "tag": "morai-reliable-bevfusion:cu128",
+    "id": "sha256:e85c9514c0a94118c62eb47770547bea1185739ae1bdc8f7d6f7ace814533790",
+    "bytes": 18496161064,
+    "base": "pytorch/pytorch:2.7.1-cuda12.8-cudnn9-devel@sha256:3d614dfd422b7e43647491cbf07d6acc516c032fc49c594a94afdebd52552fb9",
+    "build_seconds": 779.597030677,
+    "project_build_layers_no_cache": true,
+    "public_base_layers_already_cached": true,
+    "max_jobs": 2,
+    "cuda_arch_list": "12.0+PTX",
+    "private_image_used_as_base": false,
+    "original_repository_or_retained_compiled_ops_mounted": false,
+    "same_physical_workstation": true,
+    "second_machine_tested": false,
+    "detector_source_sha256_inside_image": {
+      "integrations/bevfusion/run.py": "87437fb7bdc5626762ddecf49137d91c87c63898e159f4f3b6a94a8da6d82c80",
+      "integrations/bevfusion/serve.py": "d8ace4ff1ef051786f06e751e57f954a980b137f3df9c47e8c138831f30d3b88",
+      "integrations/bevfusion/configs/morai_reference.py": "3b88132cd1b1684b6497fe441359abfeac48771889f83dc003bebfe2528febd4",
+      "integrations/bevfusion/requirements.txt": "64096dee430b24d5784dd81bf8f54cfbae04522cd030bb77f52370785d252be3",
+      "integrations/bevfusion/upstream/projects/BEVFusion/setup.py": "1c6078e3a299d8139f7d5640d8c2ae54d22d08eac87269cb8613dce44d428e07",
+      "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "NOTICE": "d220291c7f0dafbc4395f1907254d32c90cf106e19bdba01da017ddf427b53d2",
+      "THIRD_PARTY_NOTICES.md": "653c0e2483b9fbf75f6929cec102de85cec8b85bd2c132ab72beed25cf502450"
+    },
+    "environment": {
+      "python": "3.11.13",
+      "torch": "2.7.1+cu128",
+      "cuda": "12.8",
+      "gpu": "NVIDIA GeForce RTX 5060 Ti",
+      "capability": [
+        12,
+        0
+      ],
+      "packages": {
+        "mmcv": "2.1.0",
+        "mmengine": "0.10.7",
+        "mmdet": "3.2.0",
+        "mmdet3d": "1.4.0",
+        "spconv-cu120": "2.3.6",
+        "cumm-cu120": "0.4.11",
+        "numpy": "1.26.4",
+        "matplotlib": "3.5.3"
+      },
+      "mmcv_extension_path": "/opt/reference/integrations/bevfusion/mmcv-source/mmcv/_ext.cpython-311-x86_64-linux-gnu.so",
+      "mmcv_extension_sha256": "c37bae8b598cd0520fb9dc7fdf686875a175155b7325a289b5c1d98e1f6d8ac1",
+      "source_sha256": {
+        "integrations/bevfusion/run.py": "87437fb7bdc5626762ddecf49137d91c87c63898e159f4f3b6a94a8da6d82c80",
+        "integrations/bevfusion/serve.py": "d8ace4ff1ef051786f06e751e57f954a980b137f3df9c47e8c138831f30d3b88",
+        "integrations/bevfusion/configs/morai_reference.py": "3b88132cd1b1684b6497fe441359abfeac48771889f83dc003bebfe2528febd4",
+        "integrations/bevfusion/requirements.txt": "64096dee430b24d5784dd81bf8f54cfbae04522cd030bb77f52370785d252be3",
+        "integrations/bevfusion/upstream/projects/BEVFusion/setup.py": "1c6078e3a299d8139f7d5640d8c2ae54d22d08eac87269cb8613dce44d428e07",
+        "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "NOTICE": "d220291c7f0dafbc4395f1907254d32c90cf106e19bdba01da017ddf427b53d2",
+        "THIRD_PARTY_NOTICES.md": "653c0e2483b9fbf75f6929cec102de85cec8b85bd2c132ab72beed25cf502450"
+      },
+      "upstream_commits": {
+        "upstream": "fe25f7a51d36e3702f961e198894580d83c4387b",
+        "mmcv-source": "57c4e25e06e2d4f8a9357c84bcd24089a284dc88"
+      },
+      "cuda_rotated_nms_passed": true
+    },
+    "core_adapter_note": "The GPU image contains the detector sources identified here. Subsequent MRP lifecycle fixes run in the separate host core; no simulator backend executes inside the GPU worker."
+  },
+  "gpu_execution": {
+    "cuda_rotated_nms": "passed",
+    "synthetic_train": {
+      "epochs": 1,
+      "iterations": 1,
+      "batch_size": 1,
+      "workers": 0,
+      "status": "passed",
+      "checkpoint_save_and_validation": "passed",
+      "initialization": "random; reference checkpoint unchanged",
+      "quality_claim": false
+    },
+    "synthetic_input_infer_evaluate": "passed; synthetic AP is not meaningful",
+    "strict_reference_checkpoint_load": "passed",
+    "new_native_offline_inference_frames": 3,
+    "persistent_model_requests": 2,
+    "persistent_packet_schema": "passed",
+    "offline_comparisons": [
+      {
+        "sample_id": "0",
+        "detections": 2,
+        "identical_class_sequence": true,
+        "bitwise_equal": false,
+        "max_absolute_box_element_difference": 0.0003662109375,
+        "max_absolute_score_difference": 1.895427703857422e-05
+      },
+      {
+        "sample_id": "1",
+        "detections": 9,
+        "identical_class_sequence": true,
+        "bitwise_equal": false,
+        "max_absolute_box_element_difference": 0.004638671875,
+        "max_absolute_score_difference": 0.00042724609375
+      }
+    ],
+    "bitwise_parity": "not established; both inputs have the same detection count and class sequence with small floating-point differences",
+    "input_hashes_unchanged": true,
+    "reference_checkpoint_unchanged": true,
+    "checkpoint_sha256": "f3ade1bf17375c061ea6c0284d636cfc647c98b745f4534cb365499e1394dba8"
+  },
+  "transport_image": {
+    "tag": "morai-rp/rosbridge:mrp26",
+    "id": "sha256:30f684b74663efa66a770a2375f01db5931645cfff74a3c01df05af9ba374448",
+    "bytes": 2416316111,
+    "morai_msgs_revision": "ccbf951bd9cc5ea44304e2ebdba242e0850387c3",
+    "no_predefined_ros_environment_boot": "passed",
+    "tf2_msgs": "included and actual MRP TF publisher exercised",
+    "native_loopback_bind": "127.0.0.1:9096 observed in isolated host-network probe",
+    "mrp_test_mode": "isolated container ROS master; host loopback WebSocket mapping only",
+    "host_port_mapping": "127.0.0.1:9090 -> container 9090; no host ROS master required"
+  },
+  "connected_mrp": {
+    "build": "26.R1.H3",
+    "map": "K-City",
+    "vehicle": "Ioniq5",
+    "controller_started": false,
+    "capture_scenes": [
+      {
+        "layout": "vehicle",
+        "native_boxes": 1,
+        "lidar_points": 57600,
+        "rgb_sizes": {
+          "CAMERA_2": [
+            640,
+            480
+          ],
+          "CAMERA_3": [
+            640,
+            480
+          ],
+          "CAMERA_1": [
+            1280,
+            720
+          ],
+          "CAMERA_4": [
+            1280,
+            720
+          ]
+        },
+        "park_before_verified": true,
+        "park_after_verified": true
+      },
+      {
+        "layout": "pedestrians",
+        "native_boxes": 6,
+        "lidar_points": 57600,
+        "rgb_sizes": {
+          "CAMERA_2": [
+            640,
+            480
+          ],
+          "CAMERA_3": [
+            640,
+            480
+          ],
+          "CAMERA_1": [
+            1280,
+            720
+          ],
+          "CAMERA_4": [
+            1280,
+            720
+          ]
+        },
+        "park_before_verified": true,
+        "park_after_verified": true
+      },
+      {
+        "layout": "mixed",
+        "native_boxes": 3,
+        "lidar_points": 57600,
+        "rgb_sizes": {
+          "CAMERA_2": [
+            640,
+            480
+          ],
+          "CAMERA_3": [
+            640,
+            480
+          ],
+          "CAMERA_1": [
+            1280,
+            720
+          ],
+          "CAMERA_4": [
+            1280,
+            720
+          ]
+        },
+        "park_before_verified": true,
+        "park_after_verified": true
+      }
+    ],
+    "captured": 3,
+    "resume_new_captures": 0,
+    "export_and_training_input_conversion": "passed",
+    "calibration_sha256": "6b8e3233c7ad7ef8b5b1daf2e288c286536e2aa3b8c16fc4b8f9a86fed0d1de0",
+    "network_reload": true,
+    "lifecycle": {
+      "initial_load_subscriber_loss_observed": true,
+      "six_load_runs": [
+        {
+          "loads": 6,
+          "passed": true,
+          "manual_reconnect_during_run": false
+        },
+        {
+          "loads": 6,
+          "passed": true,
+          "manual_reconnect_during_run": false
+        }
+      ],
+      "automatic_reconnect_after_bridge_restart": false,
+      "bridge_restart_observation_last_s": 46.66412076100005,
+      "recovery": "Reconnected Cmd Control and Publisher/Subscriber/Service; fresh Ego and all command subscribers restored without another file load",
+      "filename_comparison": "Stem-only and .json names both retained subscriptions after a valid reconnect; suffix is not an established cause",
+      "vendor_internal_root_cause": "unresolved; do not claim an unconditional reconnect fix"
+    }
+  },
+  "live_detector": {
+    "default_policy_eager": {
+      "local_evidence_id": "live_new_image",
+      "status": "error",
+      "configured_max_receipt_age_s": 0.5,
+      "flags": [],
+      "counts": {
+        "submitted_frames": 6,
+        "published_frames": 0,
+        "dropped_frames": 6,
+        "ego_points_removed": 0,
+        "ego_boxes_removed": 0
+      },
+      "independent_received": 0,
+      "independent_validation_errors": [],
+      "published_receipt_ages_s": [],
+      "dropped_receipt_ages_s": [
+        2.1692081010005495,
+        0.7475709850004932,
+        0.8913519820007423,
+        0.8575396330006697,
+        0.6621028800000204,
+        0.7769645500002298
+      ],
+      "owned_container_remaining": false,
+      "bundle_children_remaining": 0,
+      "error": {
+        "type": "RuntimeError",
+        "message": "No qualified sensor bundle before no_bundle_timeout_s"
+      }
+    },
+    "default_policy_accelerated": {
+      "local_evidence_id": "live_optimized",
+      "status": "interrupted",
+      "configured_max_receipt_age_s": 0.5,
+      "flags": [
+        "--parallel-camera",
+        "--head-sdpa",
+        "--head-cache"
+      ],
+      "counts": {
+        "submitted_frames": 26,
+        "published_frames": 0,
+        "dropped_frames": 26,
+        "ego_points_removed": 0,
+        "ego_boxes_removed": 0
+      },
+      "independent_received": 0,
+      "independent_validation_errors": [],
+      "published_receipt_ages_s": [],
+      "dropped_receipt_ages_s": [
+        2.269619402999524,
+        0.7154388340004516,
+        0.6986344560000362,
+        0.7097325039994757,
+        0.7044113109996033,
+        0.7949836270008745,
+        0.7252374749996306,
+        0.9410036640001636,
+        0.6530456290001894,
+        0.8788409799999499,
+        1.0445879079998122,
+        1.1132072009995682,
+        0.6407689340003344,
+        0.7323438550001811,
+        0.7486431229999653,
+        0.9197323709995544,
+        0.7787556439998298,
+        0.9302990459991634,
+        0.5852827089993298,
+        0.8833445879999999,
+        0.9622620410000309,
+        0.72389649500019,
+        0.5763535950000005,
+        0.8085418780001419,
+        1.1284977189998244,
+        0.9618912519999867
+      ],
+      "owned_container_remaining": false,
+      "bundle_children_remaining": 0,
+      "error": null
+    },
+    "diagnostic_1s_accelerated": {
+      "local_evidence_id": "live_diagnostic_1s",
+      "status": "complete",
+      "configured_max_receipt_age_s": 1.0,
+      "flags": [
+        "--parallel-camera",
+        "--head-sdpa",
+        "--head-cache"
+      ],
+      "counts": {
+        "submitted_frames": 6,
+        "published_frames": 3,
+        "dropped_frames": 3,
+        "ego_points_removed": 0,
+        "ego_boxes_removed": 0
+      },
+      "independent_received": 3,
+      "independent_validation_errors": [],
+      "published_receipt_ages_s": [
+        0.6026529880000453,
+        0.7871203899994725,
+        0.7823592080003436
+      ],
+      "dropped_receipt_ages_s": [
+        3.9439631669993105,
+        1.0130835580002895,
+        1.0286695149998195
+      ],
+      "owned_container_remaining": false,
+      "bundle_children_remaining": 0,
+      "error": null
+    },
+    "default_config_unchanged": true,
+    "diagnostic_is_not_a_control_budget": true,
+    "exposure_time_semantics_verified": false,
+    "ego_filter_enabled": false,
+    "control_qualified": false,
+    "conclusion": "0.5 s default did not publish on this loaded session. Explicit 1.0 s parked diagnostic delivered three checked packets, not real-time/control qualification."
+  },
+  "not_verified": [
+    "Second physical machine and other CUDA architecture targets",
+    "Camera TensorRT build/export and the paper latency benchmark in the new image",
+    "Multi-epoch convergence or reproduced paper AP",
+    "Planner/tracker/controller integration or autonomous driving",
+    "Physical exposure timing or universal simulator reconnect behavior"
+  ]
+}

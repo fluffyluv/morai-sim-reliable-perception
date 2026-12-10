@@ -58,6 +58,13 @@ native SaveSensorData annotation export. Do not substitute that profile here.
    images, point file and native GT. The collector does not claim that changing
    a config string changes the actual simulator weather.
 
+Enable the **per-sensor Capture Mode button** beside each camera/LiDAR in
+Sensor Properties / Active List. A normal intensity stream can save RGB/XYZI
+without native instance labels; the top-bar Recording mode is not proof that
+these per-sensor switches are enabled. Check actual `Instance.txt` and
+`Instance_8Points.txt` files, not just PNG/bin presence.
+See [MORAI's capture instructions](https://help-morai-sim-en.scrollhelp.site/morai-sim-standard-en/capture-sensor-data).
+
 Keep these private local files outside Git, for example:
 
 ```text

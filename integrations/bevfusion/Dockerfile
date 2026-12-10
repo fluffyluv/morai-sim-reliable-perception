@@ -1,5 +1,5 @@
 # Build from the repository root. No team image, simulator, data, or weights.
-FROM pytorch/pytorch:2.7.1-cuda12.8-cudnn9-devel
+FROM pytorch/pytorch:2.7.1-cuda12.8-cudnn9-devel@sha256:3d614dfd422b7e43647491cbf07d6acc516c032fc49c594a94afdebd52552fb9
 ARG DEBIAN_FRONTEND=noninteractive
 ARG MAX_JOBS=2
 ARG TORCH_CUDA_ARCH_LIST="7.5;8.6;8.9;12.0+PTX"

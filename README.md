@@ -93,8 +93,11 @@ isolate a problem, adapt your own wrapper or open a reproducible issue. There is
 no assumption that an AI agent can diagnose an undocumented setup without logs,
 and no need to publish credentials, licensed assets or a whole bag to ask for help.
 
+The [independent-image qualification record](results/release_qualification.json)
+covers a public-source GPU build and its execution checks. It does not establish
+the paper's AP, driving success, or compatibility with a second physical machine.
 Remaining reference work is tracked openly: [user-stack and sensor qualification](https://github.com/fluffyluv/morai-sim-reliable-perception/issues/3)
-and [clean GPU build qualification](https://github.com/fluffyluv/morai-sim-reliable-perception/issues/4).
+and [independent-machine GPU qualification](https://github.com/fluffyluv/morai-sim-reliable-perception/issues/4).
 
 ## Development workflow
 

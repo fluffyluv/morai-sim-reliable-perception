@@ -51,6 +51,12 @@ assets. Load the derivative in MRP, connect its ROS outputs and derive model
 calibration from that exact saved file. Native snapshot capture and continuous
 ROS streaming are separate modes of use, with separate performance checks.
 
+Turn the per-sensor **Capture Mode** buttons OFF for continuous ROS streaming
+and reconnect the sensor outputs. These are the buttons beside sensors in
+Sensor Properties / Active List, not the top-bar Recording mode. Loading a
+saved streaming Sensor profile is another way to restore its sensor setup;
+check the actual streams and rederive calibration if the profile changed.
+
 On the inspected workstation, a 30 Hz camera profile with a 15 Hz LiDAR
 accumulated severe ROS transport backlog. A separately saved 5 Hz profile,
 bridge restart and sensor reconnect restored bounded-skew bundles. This is a
@@ -79,6 +85,37 @@ implicit workspace sourcing, environment-variable expansion or automatic
 translation between host and container paths.
 
 Check the configuration first, without connecting to ROS or starting a model:
+
+For the [source-built GPU image](BEVFUSION.md), an explicit Docker worker can
+use the following `worker.command` array. Replace the two `/ABSOLUTE/PATH/TO/`
+paths, the numeric UID/GID with `id -u` / `id -g`, and choose a unique owned
+container name. Create the writable work directory and its `home/` first.
+No source checkout or retained operation binaries need to be mounted:
+
+```json
+[
+  "docker", "run", "--rm", "--init", "-i", "--gpus", "all",
+  "--network=none", "--shm-size=4g", "--user", "1000:1000",
+  "--name", "morai-rp-model-check-01", "--entrypoint", "python",
+  "-e", "HOME=/work/home", "-e", "OMP_NUM_THREADS=2", "-e", "MKL_NUM_THREADS=2",
+  "-v", "{bundle_root}:/data:ro", "-v", "{calibration}:/calibration.json:ro",
+  "-v", "/ABSOLUTE/PATH/TO/E12_best.pth:/weights/E12_best.pth:ro",
+  "-v", "/ABSOLUTE/PATH/TO/model_work:/work",
+  "morai-reliable-bevfusion:cu128",
+  "/opt/reference/integrations/bevfusion/serve.py",
+  "--data-root", "/data", "--calibration", "/calibration.json",
+  "--frame-id", "{frame_id}", "--checkpoint", "/weights/E12_best.pth", "--amp"
+]
+```
+
+The bridge process stays on the host; only the detector runs in this
+network-isolated container. After stopping the runner, inspect that exact
+container name and stop it if still present. Do not use a global container
+kill/prune command. The newest [qualification](../results/release_qualification.json)
+includes failed 0.5 s live-expiry checks: image construction and successful
+inference do not establish that this host meets the example's timing budget.
+
+Then check the configuration:
 
 ```bash
 python -m morai_reliable.perception.live --config local/live.json --check-only

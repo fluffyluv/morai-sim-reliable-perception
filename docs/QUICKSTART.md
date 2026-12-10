@@ -46,7 +46,23 @@ docker build -f docker/rosbridge/Dockerfile -t morai-rp/rosbridge:mrp26 .
 docker run --rm --name morai-rp-rosbridge --network host morai-rp/rosbridge:mrp26
 ```
 
-The Docker path is for Linux hosts and uses host networking. Do not run it alongside another master/bridge on the same ports. It includes neither MORAI nor the perception model. The transport-only image built successfully from the pinned ROS base and official MRP messages; see [the test record](TESTING.md) for the separate GPU-image boundary.
+The Docker path is for Linux hosts and uses host networking. Do not run it alongside another master/bridge on the same ports. It includes neither MORAI nor the perception model. It includes `tf2_msgs` for MRP's TF publisher and initializes the ROS environment before enabling strict unset-variable checks. Its small [`bind_interface.py`](../docker/rosbridge/bind_interface.py) build-time patch makes the older Autobahn-based server pass the configured address to the actual Twisted listener; the upstream file and notices are retained. An unrecognized server layout stops the build for review rather than silently exposing the listener. Still check `ss`: the native ROS installation above is not changed by building this image. See [the test record](TESTING.md) for transport and GPU-image verification separately.
+
+For **framework-only capture/online checks**, with no native host ROS nodes that
+need this master, you can instead isolate ROS inside the container and expose
+only its WebSocket on the host's loopback interface:
+
+```bash
+docker run --rm --name morai-rp-rosbridge \
+  -p 127.0.0.1:9090:9090 morai-rp/rosbridge:mrp26 \
+  roslaunch rosbridge_server rosbridge_websocket.launch address:=0.0.0.0 port:=9090
+```
+
+Here `0.0.0.0` is **inside the container**; the published host port is restricted
+to `127.0.0.1`. The Python framework still connects to `ws://127.0.0.1:9090`.
+Native ROS nodes on the host do not automatically share this isolated master.
+Use the host-network variant above when integrating such nodes, with explicit
+ROS network configuration and a trusted network. Run only one variant on 9090.
 
 ### Terminal 2: configure paths and derive the network
 
