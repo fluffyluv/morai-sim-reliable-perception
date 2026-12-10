@@ -6,6 +6,10 @@ These are development comparisons from the submitted manuscript. Different table
 
 `detection_common30.csv` compares configurations on the same 4,614-scene development validation split. Center-distance AP is averaged over 0.5, 1, 2, and 4 m gates inside XY radius <30 m. The main FP32 mAP comparison is 76.62 → 96.39%. Training data, image input, and training settings changed together, so this is not an isolated data or architecture ablation.
 
+The metric follows [nuScenes-style matching/AP conventions](../docs/FOUNDATIONS.md#detection-metric),
+adapted to three MORAI classes in the local ego/LiDAR frame. This is not an
+official nuScenes benchmark, nuScenes-data experiment or NDS score.
+
 ## Matched collection-composition comparison
 
 `matched_data_composition.csv` evaluates two 5,000-scene Sunny 13:00 training datasets against each validation set. Architecture, 512×1056 input, initialization, seed, and 24 epochs are matched. The train splits contain 4,255/4,250 scenes and receive 25,536/25,512 optimizer updates. Evaluation uses AMP over the full model region.
@@ -28,6 +32,13 @@ Timing spans in-memory JPEG preprocessing, GPU inference, and CPU box return. It
 `dataset_acquisition_time_audit.json` sums one recorded accepted-scene timer per final scene: 149,984.09 s, or 41.66 h for 30,750 scenes, averaging 4.88 s/scene. Capture and settling waits are included; retries, outer setup, pauses, conversion, and transfer are excluded. The sum spans collection sessions and is not calendar time or complete pipeline throughput.
 
 ## Temporal consistency
+
+The historical tracker adapts [Jaeyoung Jo's ROS1/C++ EKF implementation](https://github.com/jaeyoungjo99/ekf-multi-object-tracking).
+Its separately hosted modified fork and the boundary between core tracking,
+surrounding motion/UUID policies and this public release are documented in
+[tracking provenance](../docs/FOUNDATIONS.md#historical-tracking).
+The rows below are preserved experiment summaries; this companion does not
+bundle the historical tracker/policy nodes, bags or a complete MOT replay kit.
 
 `temporal_consistency.csv` collects separate recorded-input diagnostics. Pedestrian association uses 351/354 input frames and 906/907 output ticks for same/opposite-direction pairs. ID replacement candidates are defined by proximity to reference object positions, not a standard MOT benchmark. Same-direction multi-ID ticks fall from 138 to 15 while mean XY error changes from 0.17626 to 0.17849 m.
 
