@@ -6,6 +6,19 @@ Companion materials for **Reliable Camera–LiDAR Perception via Simulation-Base
 
 Manuscript submitted to KRoC 2027.
 
+## MRP implementation preview
+
+The [MRP framework preview](https://github.com/fluffyluv/morai-sim-reliable-perception/tree/framework/mrp-public-release)
+adds native data capture/export, Sensor JSON calibration, an optional BEVFusion
+training/inference reference and own-stack validation tools.
+[Start with the setup guide](https://github.com/fluffyluv/morai-sim-reliable-perception/blob/framework/mrp-public-release/docs/QUICKSTART.md)
+or inspect [verification boundaries](https://github.com/fluffyluv/morai-sim-reliable-perception/blob/framework/mrp-public-release/docs/TESTING.md).
+
+This is an alpha preview, not a validated turnkey competition stack. General
+code-license selection is pending, and data/weights remain request-based.
+The implementation targets personal **MRP**; the historical **MR** results below
+have not been re-established in a fresh MRP session.
+
 An object can be detected yet still disturb planning through intermittent misses, identity changes, or spurious motion. We address training coverage and temporal consistency together. Broad coverage of anticipated competition objects and viewing conditions requires many diverse scenes, so we automated MORAI scenario loading, multi-sensor capture, and collection checks. Tracking and prediction policies address residual output instability, while closed-loop failure inspection guides further data and module revisions.
 
 ![Data collection, training, and closed-loop failure inspection](docs/figures/workflow.png)
