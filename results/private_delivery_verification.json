@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "measured_date": "2026-12-11",
+  "timezone": "Asia/Seoul",
+  "scope": "Private historical delivery integrity, restored reference execution and source-ID fix; not a new benchmark or drive",
+  "cpu_tests": 381,
+  "sources_sha256": {
+    "integrations/bevfusion/run.py": "a4c6da38bd161def2f7f4fdb613ed9b1a58091f2b244861c8ebbdfe7743d4b9f",
+    "integrations/bevfusion/reference_dataset.py": "94341630cd1bb64a8d05b9d49518cd41a293cf7f64b4c0296cf6bdfdeca88d3c",
+    "integrations/bevfusion/configs/morai_reference.py": "55ad03e7dfa8d5fe1f9c1fd2429839d071ff5147d02fd0e2a6f034d4b8dd980c",
+    "tools/verify_delivery.py": "39238970a898935bd682a2a5db9704ec6e2a847076a098ef5794cecc30208d73"
+  },
+  "historical_data": {
+    "simulator_build": "MR 25.S4.MolitCamp03",
+    "scenes": 30750,
+    "split_counts": {
+      "train": 26136,
+      "val": 4614
+    },
+    "file_counts": {
+      "lidar": 30750,
+      "image": 123000,
+      "native_gt": 30750,
+      "native_gt8": 30750
+    },
+    "all_selected_sensor_gt_files": 215250,
+    "hash_size_jpeg_xyzi_native_gt_checks": "passed",
+    "unique_layout_groups": 30750,
+    "cross_split_layout_groups": 0,
+    "cross_split_exact_sensor_groups": 0,
+    "original_split_and_labels_preserved": true,
+    "reencoded": false,
+    "training_boxes": {
+      "obstacle": 24512,
+      "vehicle": 26911,
+      "pedestrian": 19186
+    },
+    "original_semantics": {
+      "obstacle": 24512,
+      "vehicle": 26911,
+      "pedestrian": 17576,
+      "animal": 1610
+    },
+    "unique_asset_names": 122,
+    "empty_retained_annotation_scenes": 1500,
+    "max_native_enclosure_component_difference": 6.626087778971446e-05,
+    "enclosure_difference_units": "metres for linear components, radians for yaw",
+    "calibration_max_numeric_difference": 1.1102230246251565e-16,
+    "calibration_numeric_tolerance": 1e-12,
+    "point_intensity": "Existing derived [0,1] training inputs, not raw ros255",
+    "qualification": "Integrity/geometry checks, not full visual annotation review or unseen-domain generalization"
+  },
+  "packages": {
+    "dataset": {
+      "bundle_id": "historical-mr30750-20261211-v1-dataset",
+      "bundle_manifest_sha256": "3b8081973c926f58228c0b63f4466e8c85308c92aec88d56def30a5d8cd954ee",
+      "files_manifest_sha256": "c584d2550f925b4e881ba67fc22891009f8ae542d3aa0562bfe992fd980b1308",
+      "files": 215256,
+      "uncompressed_bytes": 18324333390,
+      "compressed_shard_bytes": 12261837502,
+      "shards": 18,
+      "all_member_checksums_verified": true,
+      "public_download": false
+    },
+    "sample": {
+      "bundle_id": "historical-mr30750-20261211-v1-sample",
+      "bundle_manifest_sha256": "1c3d71a470ceede8b03ff49a10fed0fdda56407154a471da52d5e3bf5381ae51",
+      "files_manifest_sha256": "0bf8dbf1ef5b827f0d1278624fe52db26f607951c1d7cba08278056db1a817da",
+      "files": 328,
+      "uncompressed_bytes": 28234041,
+      "compressed_shard_bytes": 18832926,
+      "shards": 1,
+      "all_member_checksums_verified": true,
+      "public_download": false
+    },
+    "weights": {
+      "bundle_id": "historical-mr30750-20261211-v1-weights",
+      "bundle_manifest_sha256": "b907fc204456794ae2090ec285197368e27c7271f660d306288e62e8d3427f8e",
+      "files_manifest_sha256": "46b6927571697b9983bd9e458357d4958f40207268e938fd9687ee4a9f58faf8",
+      "files": 2,
+      "uncompressed_bytes": 200075648,
+      "compressed_shard_bytes": 156273328,
+      "shards": 1,
+      "all_member_checksums_verified": true,
+      "public_download": false
+    }
+  },
+  "weights": {
+    "source_sha256": "f3ade1bf17375c061ea6c0284d636cfc647c98b745f4534cb365499e1394dba8",
+    "source_bytes": 215840895,
+    "delivery_sha256": "b7c738217850c9d9e0cbc68caa6118ae047edfeffd05461227887d2cffa4e2bf",
+    "delivery_bytes": 200074947,
+    "tensor_entries": 574,
+    "tensor_elements_including_buffers": 49935425,
+    "tensor_fingerprint_sha256": "3003404bd9d53341fe87ca8a8d2f3b05b23bbe4fa00d89578948401eed4fffce",
+    "all_tensors_exact_equal": true,
+    "weights_only_true_load": "passed",
+    "source_unchanged": true,
+    "original_training_runtime_path_metadata_excluded": true
+  },
+  "image": {
+    "tag": "morai-reliable-bevfusion:cu128-delivery",
+    "image_id": "sha256:3ef157c8a3d7a2ff94dc41d83076c1106e85b8cb61882629cecbb5c7519e6e93",
+    "recipe": "integrations/bevfusion/Dockerfile",
+    "public_pinned_base": true,
+    "elapsed_build_s": 963.8347507370008,
+    "base_layers_may_be_cached": true,
+    "original_production_image_modified": false,
+    "runtime_source_hash_files_checked": 58,
+    "differing_frozen_plugin_sources": []
+  },
+  "restored_execution": {
+    "data_source": "Only restored candidate data/weights; no original dataset or source tree mounted",
+    "network": "none",
+    "sample_split_counts": {
+      "train": 28,
+      "val": 18
+    },
+    "source_ids_exactly_preserved": {
+      "train": 28,
+      "val": 18
+    },
+    "input_check_exit": 0,
+    "infer_exit": {
+      "train": 0,
+      "val": 0
+    },
+    "empty_annotation_input_check_exit": 0,
+    "empty_annotation_infer_exit": 0,
+    "actual_data_training_step_exit": 0,
+    "training_scope": "One fresh random-start training iteration and one validation sample, not convergence/AP",
+    "persistent_stdio": {
+      "passed": true,
+      "requests": 2,
+      "source_ids_preserved": true
+    }
+  },
+  "prior_failure": {
+    "observed": "MMEngine overwrote source sample_idx with numeric dataset position; string-ID renderer join failed",
+    "correction": "Reference-only dataset adapter retains source_sample_idx; output uses that field while numeric evaluator index is unchanged",
+    "retained_upstream_snapshot_modified": false,
+    "old_failed_outputs_retained": true
+  },
+  "visual_review": {
+    "representative_views_generated": 10,
+    "inspected": "Ten-cohort contact sheet and three full-resolution views; not all-frame visual certification",
+    "source": "Actual restored RGB/points, original derived GT and actual metadata-cleaned E12 output",
+    "images_publicly_uploaded": false
+  },
+  "boundaries": [
+    "No public dataset/weight upload or automatic redistribution approval.",
+    "Code license is separate from data/model access conditions.",
+    "Historical MR data is not newly collected MRP data.",
+    "Curated inspection subset is not an unbiased AP benchmark.",
+    "No new full-dataset AP, multi-epoch convergence, real-time qualification or autonomous drive.",
+    "Earlier 0.5 s live-expiry failures remain unresolved and are not superseded by this offline check.",
+    "Same physical workstation; no second-machine GPU qualification."
+  ]
+}

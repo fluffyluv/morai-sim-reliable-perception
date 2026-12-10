@@ -2,7 +2,7 @@
 
 **A framework for simulation data capture, BEVFusion development, and closed-loop validation with your own driving stack.**
 
-[Getting started](docs/QUICKSTART.md) | [Dataset capture](docs/DATASET.md) | [BEVFusion](docs/BEVFUSION.md) | [Online sensors](docs/ONLINE_INTEGRATION.md) | [Your stack](docs/STACK_INTERFACE.md) | [Tested scope](docs/TESTING.md)
+[Getting started](docs/QUICKSTART.md) | [Dataset capture](docs/DATASET.md) | [BEVFusion](docs/BEVFUSION.md) | [Online sensors](docs/ONLINE_INTEGRATION.md) | [Your stack](docs/STACK_INTERFACE.md) | [Data/model access](docs/DATA_AND_WEIGHTS.md) | [Tested scope](docs/TESTING.md)
 
 Companion materials for **Reliable Camera–LiDAR Perception via Simulation-Based Data Generation and Closed-Loop Validation**.
 
@@ -98,7 +98,7 @@ covers a public-source GPU build and its execution checks. It does not establish
 the paper's AP, driving success, or compatibility with a second physical machine.
 Remaining reference work is tracked openly: [user-stack and sensor qualification](https://github.com/fluffyluv/morai-sim-reliable-perception/issues/3)
 and [independent-machine GPU qualification](https://github.com/fluffyluv/morai-sim-reliable-perception/issues/4).
-The [latest host-decoder follow-up](results/live_decoder_followup.json) includes
+The [host-decoder follow-up](results/live_decoder_followup.json) includes
 361 CPU tests and an actual parked validator load/verdict/Park check. Input
 conversion is faster, but sustained live delivery within the unchanged 0.5 s
 example limit is still not established. See [testing scope](docs/TESTING.md).
@@ -155,6 +155,16 @@ The inspected cases include stationary objects with apparent motion, identity fr
 The dataset and trained weights are **not public downloads**. To request access, email **[fluffyluv.huwa@gmail.com](mailto:fluffyluv.huwa@gmail.com)** with your affiliation, intended use, and the materials you need. Access and applicable sharing conditions are discussed individually before files are provided. See [dataset and weight access](docs/DATA_AND_WEIGHTS.md).
 
 The source distribution contains the independent collection/validation core and the BEVFusion reference integration. It is not the full competition driving stack. See [release boundaries](docs/RELEASE_SCOPE.md) and the [data/model distribution plan](docs/DISTRIBUTION.md).
+
+The [historical dataset card](docs/REFERENCE_DATASET.md) documents preserved
+splits, classes and already-normalized training points. Private full/sample/model
+candidates have been packaged for review, not uploaded as public assets.
+[`verify_delivery.py`](tools/verify_delivery.py) checks an approved delivery's
+shards and member bytes without extracting or executing anything.
+The [delivery qualification](results/private_delivery_verification.json)
+records 381 CPU tests, the complete selected-input audit and restored-input
+GPU checks. It also documents a source-ID/renderer mismatch found and fixed
+while exercising actual historical data; it is not a new AP or driving result.
 
 ## Inspect the results
 

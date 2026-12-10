@@ -1,12 +1,13 @@
 # Reference checkpoint card
 
-This card describes the **requested historical E12 checkpoint**, not an
-automatically downloadable model or a newly trained MRP checkpoint.
+This card describes the **historical E12 weights and their metadata-cleaned
+transfer candidate**, not an automatically downloadable model or a newly
+trained MRP checkpoint.
 See [access conditions](DATA_AND_WEIGHTS.md) and [execution instructions](BEVFUSION.md).
 
 | Field | Reference |
 | --- | --- |
-| File | `E12_best.pth` |
+| Original file | `E12_best.pth` |
 | Size | 215,840,895 bytes (205.84 MiB) |
 | SHA256 | `f3ade1bf17375c061ea6c0284d636cfc647c98b745f4534cb365499e1394dba8` |
 | Foundation | Camera–LiDAR BEVFusion / TransFusion in pinned MMDetection3D 1.4.0 |
@@ -18,6 +19,29 @@ See [access conditions](DATA_AND_WEIGHTS.md) and [execution instructions](BEVFUS
 | Spatial settings | 5 cm LiDAR XY voxels, 20 cm camera BEV, 0.25 m depth bins over 1–100 m |
 | Historical data | 26,136 training scenes, 4,614 development validation scenes |
 | Historical training | E12 reference; original initialization/optimizer history is not recreated by a fresh random-start command |
+
+## Prepared transfer candidate
+
+The historical file above is preserved unchanged. For individually approved
+transfer, `E12_reference_weights.pth` excludes its original runtime, RNG and
+full training-config metadata, including workstation paths:
+
+| Field | Candidate |
+| --- | --- |
+| Size | 200,074,947 bytes |
+| SHA256 | `b7c738217850c9d9e0cbc68caa6118ae047edfeffd05461227887d2cffa4e2bf` |
+| State | 574 entries, all tensors exactly equal to the source checkpoint |
+| Load check | `torch.load(..., weights_only=True)` passed in the reference environment |
+| Meaning | Packaging derivative only; no tensor edit, training, new AP or convergence result |
+
+It is a private delivery candidate, not a public asset or an unrestricted
+model license. Verify the agreed checksum before use. Examples using
+`E12_best.pth` accept this file with an explicit filename or read-only mount
+substitution; the full model state is unchanged. TensorRT engines are not
+included and their file-identity contracts must be rebuilt/reviewed separately.
+The [delivery qualification](../results/private_delivery_verification.json)
+records restored-candidate inference and persistent requests in a newly built
+reference image. This is execution evidence, not a rerun of the paper's AP.
 
 ## Intended use
 

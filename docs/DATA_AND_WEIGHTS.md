@@ -12,6 +12,10 @@ Training classes are Vehicle, Pedestrian, and Obstacle. Native Animal labels are
 
 The scope of any transfer is agreed upon before delivery. MORAI executables, simulator assets, and maps are not bundled, and access to the dataset does not provide a simulator license.
 
+The [historical dataset card](REFERENCE_DATASET.md) documents the preserved
+splits, already-normalized training points, native GT and private inspection
+candidate. It is separate from the native-MRP collection/export format.
+
 ## Weight scope
 
 Requests may cover the trained BEVFusion checkpoint used for the reported final configuration and its input/configuration description. The reported model region is ±100 m longitudinally and ±30 m laterally, using 512×1056 images. Evaluation scripts and runtime assumptions matter: the 30 m FP32 development comparison and the full-region AMP data-composition comparison are different protocols.
@@ -26,13 +30,21 @@ compatibility with the user's sensor geometry still requires checking.
 The [reference checkpoint card](REFERENCE_MODEL.md) summarizes intended use,
 input assumptions, identity and known limitations.
 
+A metadata-cleaned delivery candidate is now prepared as
+`E12_reference_weights.pth` (200,074,947 bytes). All 574 state entries are
+tensor-identical to that reference, and a `weights_only=True` load passed.
+This removes original runtime/training-path metadata; it is not a new training
+run. The model card identifies both files. Neither is a public download.
+
 ## Storage and planned delivery
 
 The current local inventory is about 63.34 GB for the preserved training export
 trees. A selected RGB/LiDAR/native-3D-GT/metadata training payload is about
-18.08 GB before packaging. These are decimal file-size sums, not measured
-compressed downloads. No public data package has yet been constructed or
-uploaded. The [distribution proposal](DISTRIBUTION.md) compares delivery
+18.08 GB in the initial file-selection estimate. The subsequently audited
+portable candidate is 18.32 GB uncompressed, including JSON infos, and 12.26 GB
+in 18 private tar.gz shards. A curated 46-scene candidate is 18.83 MB compressed;
+the cleaned-weight bundle is 156.27 MB compressed. No public download or cloud
+upload has been made. The [distribution proposal](DISTRIBUTION.md) compares delivery
 options and explicitly separates available files from planned releases.
 
 ## Request example
