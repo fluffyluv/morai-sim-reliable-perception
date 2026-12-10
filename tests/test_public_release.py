@@ -15,6 +15,21 @@ SPEC.loader.exec_module(MODULE)
 
 
 class PublicReleaseTests(unittest.TestCase):
+    def test_license_and_notices_are_mandatory_release_files(self):
+        required = {"LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md", "MANIFEST.in"}
+        self.assertTrue(required.issubset(MODULE.REQUIRED))
+        root = CHECKER.parent.parent
+        license_text = (root / "LICENSE").read_text()
+        self.assertIn("Version 2.0, January 2004", license_text)
+        self.assertIn("END OF TERMS AND CONDITIONS", license_text)
+        self.assertIn("Copyright 2026 Sangwoo Joo", (root / "NOTICE").read_text())
+        metadata = (root / "pyproject.toml").read_text()
+        self.assertIn('license = {file = "LICENSE"}', metadata)
+        self.assertIn('license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md"]', metadata)
+        manifest = (root / "MANIFEST.in").read_text()
+        for name in required - {"MANIFEST.in"}:
+            self.assertIn("include " + name, manifest)
+
     def test_reports_realistic_private_paths_without_printing_contents(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

@@ -4,6 +4,14 @@ The companion materials describe work led by Sangwoo Joo on simulation data cons
 
 ## MRP implementation release
 
+Original software, configuration, scripts and accompanying software
+documentation use [Apache-2.0](../LICENSE). Upstream components retain their
+licenses and notices. This software license does not extend to datasets,
+weights, native captures, manuscript materials, or images/videos in
+`docs/figures/` and `media/`; their access and redistribution conditions are
+separate. The pip package contains the capture/validation core, not the optional
+GPU integration source; clone this repository for that integration.
+
 - Project overview and figures aligned with the submitted manuscript.
 - Compact development-result tables and their evaluation boundaries.
 - Cropped demonstration media and an offline FFmpeg build script.

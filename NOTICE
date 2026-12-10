@@ -1,0 +1,20 @@
+MORAI Sim Reliable Perception
+Copyright 2026 Sangwoo Joo
+
+Original software source, configuration, scripts and accompanying software
+documentation in this repository are licensed under the Apache License,
+Version 2.0. See LICENSE.
+
+The optional BEVFusion integration includes adaptations of OpenMMLab
+MMDetection3D and BEVFusion. Original copyright and attribution notices are
+retained. See THIRD_PARTY_NOTICES.md and
+integrations/bevfusion/THIRD_PARTY_NOTICES.md for the specific components,
+source revisions and local modifications. Dependencies retain their own
+licenses; this project does not relicense them.
+
+Separate non-code materials are not covered by this software license:
+datasets, trained weights, native simulator captures, manuscript materials,
+and images/videos in docs/figures/ and media/. Access or redistribution of
+these materials requires the applicable permissions. MORAI executables,
+vendor maps and assets are not included. Product names remain the property
+of their respective owners; no endorsement is implied.

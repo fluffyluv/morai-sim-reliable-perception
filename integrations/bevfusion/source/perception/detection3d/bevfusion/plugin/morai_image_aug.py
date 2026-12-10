@@ -1,3 +1,7 @@
+# Portions adapted from OpenMMLab MMDetection3D's BEVFusion ImageAug3D.
+# Upstream attribution: modify from https://github.com/mit-han-lab/bevfusion
+# Modified by Sangwoo Joo: per-view resizing, OpenCV transforms and image-domain augmentation.
+# SPDX-License-Identifier: Apache-2.0
 """Camera-shape-aware image augmentation for MORAI's mixed resolutions."""
 
 import cv2

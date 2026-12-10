@@ -10,7 +10,7 @@ actually been exercised, see [Verification](TESTING.md).
 On Linux with Python 3.8 or newer:
 
 ```bash
-git clone --branch framework/mrp-public-release https://github.com/fluffyluv/morai-sim-reliable-perception.git
+git clone https://github.com/fluffyluv/morai-sim-reliable-perception.git
 cd morai-sim-reliable-perception
 python3 -m venv .venv
 source .venv/bin/activate

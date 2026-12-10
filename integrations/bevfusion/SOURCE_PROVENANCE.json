@@ -19,7 +19,7 @@
     "perception/detection3d/bevfusion/depth_raster.py": {
       "source_path": "perception/detection3d/bevfusion/depth_raster.py",
       "source_sha256": "c027bb8c5ac3ce67487facb61a7ec8fe73124d6d45b1235f349377d0fa759975",
-      "public_sha256": "c027bb8c5ac3ce67487facb61a7ec8fe73124d6d45b1235f349377d0fa759975"
+      "public_sha256": "c851eac754403bb18d5c51815f7f21c42de0e13d00d558cd4ddf17ebf997f7f3"
     },
     "perception/detection3d/bevfusion/plugin/morai_rectangular_bev.py": {
       "source_path": "perception/detection3d/bevfusion/plugin/morai_rectangular_bev.py",
@@ -49,7 +49,7 @@
     "perception/detection3d/bevfusion/plugin/morai_transfusion_head.py": {
       "source_path": "perception/detection3d/bevfusion/plugin/morai_transfusion_head.py",
       "source_sha256": "9f9204d79a8c4e4ed4222f07640a3cf8ef4e482c4715e6f68c7db19bb8b43a16",
-      "public_sha256": "9f9204d79a8c4e4ed4222f07640a3cf8ef4e482c4715e6f68c7db19bb8b43a16"
+      "public_sha256": "c73b57123fb8d8080ea84a6d74f8915359fb6d3720a2ccb1614c38d03e0e0da2"
     },
     "perception/detection3d/bevfusion/plugin/morai_assigner.py": {
       "source_path": "perception/detection3d/bevfusion/plugin/morai_assigner.py",
@@ -79,7 +79,7 @@
     "perception/detection3d/bevfusion/plugin/morai_image_aug.py": {
       "source_path": "perception/detection3d/bevfusion/plugin/morai_image_aug.py",
       "source_sha256": "a00ef502f941b1bc7d6481e7f93a8beb3974b5335e6b1367cab63034d3130425",
-      "public_sha256": "a00ef502f941b1bc7d6481e7f93a8beb3974b5335e6b1367cab63034d3130425"
+      "public_sha256": "85a9108066cb65cabbbb27627d733440fa28aaa9db32dcb2e17d995e0aa2cb80"
     },
     "perception/detection3d/bevfusion/plugin/morai_separated_depth_lss.py": {
       "source_path": "perception/detection3d/bevfusion/plugin/morai_separated_depth_lss.py",
@@ -126,6 +126,8 @@
     "Minimal package registration excludes inactive temporal probes.",
     "Standalone config flattens selected Base5 geometry into public locked upstream base.",
     "export_camera.py root/app lookup adapts to this directory.",
+    "depth_raster.py retains its original OpenMMLab notice, identifies local changes and fixes the extracted license path.",
+    "morai_transfusion_head.py and morai_image_aug.py add retained upstream BEVFusion attribution and prominent local-modification headers; functional code is unchanged.",
     "run.py and prepare_dataset.py are new public entry points."
   ]
 }

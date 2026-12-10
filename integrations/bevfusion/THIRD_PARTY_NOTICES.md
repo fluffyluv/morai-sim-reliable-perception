@@ -7,6 +7,12 @@ MMDetection3D v1.4.0 is distributed under Apache-2.0; its unmodified license is
 included in [`licenses/MMDETECTION3D_APACHE_2_0.txt`](licenses/MMDETECTION3D_APACHE_2_0.txt).
 The external checkout retains its own notices, attribution and license files.
 
+The project's Apache-2.0 license applies to Sangwoo Joo's original public
+entry points, configuration and local additions/modifications. It does not
+replace upstream copyright or attribution notices, grant a license over
+unrelated team code, or license simulator assets, datasets, checkpoints or
+recorded media. Those materials retain their separately stated conditions.
+
 The historical team fork differed from its pinned OpenMMLab parent by removing
 four hardcoded CUDA architecture flags in `projects/BEVFusion/setup.py`.
 `prepare_upstream.py` applies that exact change, verifies both SHA256 values,
@@ -18,6 +24,10 @@ The local MORAI adaptations, their source revision and hashes are recorded in
 [`SOURCE_PROVENANCE.json`](SOURCE_PROVENANCE.json). Original copyright notices
 in adapted files are retained. The public entry points and flattened config
 are identified as layout/interface adaptations, not unchanged historical runs.
+The TransFusion-head and image-augmentation adapters identify their upstream
+BEVFusion source and local modifications in their file headers. Public header
+and license-path corrections are recorded as changed public hashes rather than
+being represented as byte-identical historical files.
 The minimal registry excludes unused temporal probes; the retained query-memory
 helper is an import dependency of the historical head module, not an enabled
 temporal detector in this configuration.

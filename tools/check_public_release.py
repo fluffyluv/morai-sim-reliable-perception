@@ -30,6 +30,8 @@ FORBIDDEN_SUFFIXES = {
 FORBIDDEN_PARTS = {".git", ".venv", "__pycache__", ".pytest_cache", "node_modules",
                    "upstream", "work", "local", "data", "checkpoints", "build", "dist"}
 REQUIRED = {
+    "LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md", "MANIFEST.in",
+    "tools/check_distributions.py",
     "README.md", "pyproject.toml", "CITATION.cff", ".github/workflows/tests.yml",
     "docs/QUICKSTART.md", "docs/DATASET.md", "docs/BEVFUSION.md", "docs/VALIDATION.md",
     "docs/TESTING.md", "docs/DATA_AND_WEIGHTS.md", "docs/RELEASE_SCOPE.md", "docs/DISTRIBUTION.md",

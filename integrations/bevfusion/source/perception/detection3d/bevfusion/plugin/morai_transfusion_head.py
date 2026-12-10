@@ -1,3 +1,7 @@
+# Portions adapted from OpenMMLab MMDetection3D's BEVFusion TransFusionHead.
+# Upstream attribution: modify from https://github.com/mit-han-lab/bevfusion
+# Modified by Sangwoo Joo: dense heatmap prior and optional causal query memory.
+# SPDX-License-Identifier: Apache-2.0
 """MORAI TransFusion heads, including the Base4 sparse-memory probe."""
 
 import math

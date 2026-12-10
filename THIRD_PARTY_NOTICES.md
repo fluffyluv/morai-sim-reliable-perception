@@ -1,9 +1,12 @@
 # Third-party components and release boundaries
 
-Original project source is attributed to Sangwoo Joo. A general code license
-for this extraction is pending the owner's explicit selection; this document
-does not grant a blanket license over the original team repository. Dataset,
-weights, media and simulator assets have separate access/permission conditions.
+Original software source, configuration, scripts and accompanying software
+documentation in this extraction are copyright 2026 Sangwoo Joo and licensed
+under [Apache-2.0](LICENSE). See [NOTICE](NOTICE) for attribution and scope.
+This does not grant a blanket license over the original team repository.
+Datasets, weights, native captures, manuscript materials, and images/videos in
+`docs/figures/` and `media/` are separate non-code works with their own
+access/permission conditions, not automatically licensed under Apache-2.0.
 
 ## Source fetched or adapted
 

@@ -1,7 +1,8 @@
 # Copyright 2018-2019 Open-MMLab. All rights reserved.
 # Projection equations adapted from projects/BEVFusion/bevfusion/depth_lss.py,
 # originally modified from https://github.com/mit-han-lab/bevfusion.
-# Apache-2.0 terms: third_party/mmdetection3d/LICENSE.
+# Modified by Sangwoo Joo: positive-depth filtering and deterministic raster policies.
+# Apache-2.0 terms: integrations/bevfusion/licenses/MMDETECTION3D_APACHE_2_0.txt.
 """Opt-in camera-axis depth hint rasterization, never a GT or ROI rewrite.
 
 Positive finite camera Z is axial distance along the optical axis, not the

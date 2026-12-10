@@ -20,16 +20,15 @@ The public tools target **MRP, the personal simulator build** (reference: `26.R1
 
 You need your own MORAI license and installed simulator. Simulator executables, vendor maps, asset catalogs, the full Autoware stack, datasets and weights are not bundled. The dataset collector can run without a planner; live closed-loop validation requires your own stack commands. Start with a user-reviewed layout and a one-scene capture before a large campaign.
 
-This is an alpha source release. Code-license selection is pending; see
-[the attribution and permission boundaries](THIRD_PARTY_NOTICES.md).
-Dataset/model access remains separately approved by the author.
-The implementation is currently on the `framework/mrp-public-release` preview
-branch while the release review is open; clone that branch for the commands below.
+This is an alpha source release under [Apache-2.0](LICENSE), with upstream
+licenses and attribution retained. See [the permission boundaries](THIRD_PARTY_NOTICES.md).
+Datasets, weights, captures, figures and videos are not automatically covered
+by the code license; dataset/model access remains separately approved by the author.
 
 ## Quick start without a simulator
 
 ```bash
-git clone --branch framework/mrp-public-release https://github.com/fluffyluv/morai-sim-reliable-perception.git
+git clone https://github.com/fluffyluv/morai-sim-reliable-perception.git
 cd morai-sim-reliable-perception
 python3 -m venv .venv
 source .venv/bin/activate

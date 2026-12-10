@@ -97,3 +97,12 @@ in an isolated venv and exercised from outside the repository. The core CLI and
 real-ROS synthetic capture/export path passed without relying on the original
 competition repository's Python imports. The wheel contains the Python core;
 configs, integration source and documentation are used from the Git checkout.
+Both distribution formats retain the exact Apache LICENSE, project NOTICE and
+third-party notice files. CI checks the archive contents as well as the source
+tree; this does not license separately excluded data or media.
+
+```bash
+python -m pip install 'build>=1.2,<1.3'
+python -m build
+python tools/check_distributions.py dist
+```
