@@ -6,6 +6,11 @@ public OpenMMLab sources identified by [`source-lock.json`](source-lock.json).
 MMDetection3D v1.4.0 is distributed under Apache-2.0; its unmodified license is
 included in [`licenses/MMDETECTION3D_APACHE_2_0.txt`](licenses/MMDETECTION3D_APACHE_2_0.txt).
 The external checkout retains its own notices, attribution and license files.
+For scholarly citations to the detector, head implementation, toolbox and
+metric design, see [the foundations guide](../../docs/FOUNDATIONS.md) and
+[BibTeX entries](../../references.bib). In particular, the head lineage is
+TransFusion (Bai et al., CVPR 2022), while the evaluator uses nuScenes-style
+AP (Caesar et al., CVPR 2020); neither is claimed as a new method here.
 
 The project's Apache-2.0 license applies to Sangwoo Joo's original public
 entry points, configuration and local additions/modifications. It does not

@@ -44,6 +44,14 @@ online detector-to-planner bridge, Autoware distribution, or the historical
 competition tracking/prediction nodes. Paper descriptions of those components
 must not be mistaken for bundled executable modules.
 
+The historical tracker derives from Jaeyoung Jo's MIT-licensed
+`ekf-multi-object-tracking`. Its upstream and an already-public team-fork
+reference commit are linked in [the foundations guide](FOUNDATIONS.md), not
+added as new source or a submodule here. The fork requires its own ROS/Autoware
+integration and does not include every surrounding policy or evaluation input.
+It is not a qualified plug-in for the MRP framework. Linking a historical
+foundation does not expand this release into the full competition stack.
+
 The original paper runtime was competition MR `25.S4.MolitCamp03`. The public
 capture/validation core is ported to personal MRP `26.R1.H3` with its matching
 message schema. A newly connected three-scene static native-capture campaign

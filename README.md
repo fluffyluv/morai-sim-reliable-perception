@@ -2,7 +2,7 @@
 
 **A framework for simulation data capture, BEVFusion development, and closed-loop validation with your own driving stack.**
 
-[Getting started](docs/QUICKSTART.md) | [Dataset capture](docs/DATASET.md) | [BEVFusion](docs/BEVFUSION.md) | [Online sensors](docs/ONLINE_INTEGRATION.md) | [Your stack](docs/STACK_INTERFACE.md) | [Data/model access](docs/DATA_AND_WEIGHTS.md) | [Tested scope](docs/TESTING.md)
+[Getting started](docs/QUICKSTART.md) | [Dataset capture](docs/DATASET.md) | [BEVFusion](docs/BEVFUSION.md) | [Online sensors](docs/ONLINE_INTEGRATION.md) | [Your stack](docs/STACK_INTERFACE.md) | [Data/model access](docs/DATA_AND_WEIGHTS.md) | [Tested scope](docs/TESTING.md) | [Foundations and references](docs/FOUNDATIONS.md)
 
 Companion materials for **Reliable Camera–LiDAR Perception via Simulation-Based Data Generation and Closed-Loop Validation**.
 
@@ -136,7 +136,7 @@ For earlier planning at highway speeds, the model region was expanded to ±100 m
 | Pedestrian ID replacement candidates | 4 → 0 and 1 → 0 | Same/opposite-direction recorded-input cases; proximity-based diagnostics, not standard MOT scores |
 | Vehicle correspondence recall | 80.26 → 85.86% | Separate 14-scene replay, 2 m matching; precision changes from 98.14 to 96.88% |
 
-Detection uses center-distance AP averaged over 0.5, 1, 2, and 4 m gates. Processing time runs from in-memory JPEG preprocessing through CPU box return, excluding ROS, networking, tracking, planning, and control. The matched data comparison uses a single seed on the same map and is not an isolated dataset-size ablation.
+Detection uses [nuScenes-style center-distance AP](docs/FOUNDATIONS.md#detection-metric), averaged over 0.5, 1, 2, and 4 m gates and adapted to the three MORAI classes in the ego/LiDAR frame. These are MORAI development results, not official nuScenes benchmark scores. Processing time runs from in-memory JPEG preprocessing through CPU box return, excluding ROS, networking, tracking, planning, and control. The matched data comparison uses a single seed on the same map and is not an isolated dataset-size ablation.
 
 [CSV tables and evaluation protocols](results/README.md) give the denominators, settings, and limitations behind these comparisons.
 
@@ -182,7 +182,22 @@ The optional media script requires FFmpeg and a separately supplied source recor
 
 ## Foundations and support
 
-The work builds on BEVFusion, BEVPoolv2, an existing EKF tracker, Lanelet2, and an Autoware Universe planning stack adapted to ROS1. The submitted work focuses on data construction, perception adaptation and optimization, output policies, and failure-validation tooling; it does not introduce a new detector architecture or tracking filter.
+The historical tracking integration adapts **Jaeyoung Jo's
+[ekf-multi-object-tracking](https://github.com/jaeyoungjo99/ekf-multi-object-tracking)**
+(MIT, copyright 2025 Jaeyoung Jo). A
+[public team-fork reference snapshot](https://github.com/AjouNice-AD/ekf-multi-object-tracking/tree/02ae6e1e67381266be5262ed0659bc7bdfdac966)
+is available separately. This companion does **not** vendor, install or port
+that tracker or the historical Map-CV nodes; the runtime boundary is still
+your supplied tracking/prediction stack. A single reference snapshot is not
+a reproduction bundle for every historical comparison.
+
+The work also builds on BEVFusion, BEVPoolv2, MMDetection3D's TransFusion-derived
+head, Lanelet2 and an Autoware Universe planning stack adapted to ROS1.
+The contribution concerns data construction, perception adaptation and
+optimization, association/lifecycle and output policies, and failure-validation
+tooling, not a new detector architecture or EKF formulation. See
+[component provenance and references](docs/FOUNDATIONS.md),
+[BibTeX entries](references.bib), and [software notices](THIRD_PARTY_NOTICES.md).
 
 Competition fees, including MORAI simulator costs, were supported by Ajou University Future Vehicle Project Group (아주대학교 미래자동차사업단). The integrated team system completed the competition course, placed 7th among 34 teams, and received the Technical Innovation Award (신기술 부문 특별상). These are team competition outcomes, separate from the component-level comparisons above.
 
