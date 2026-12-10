@@ -5,6 +5,12 @@ framework targets **MRP `26.R1.H3`**, the personal build. This is a port of the
 capture/validation tools and reference detector integration, not a rerun of the
 paper's training set, AP comparisons or competition drives.
 
+Current output admission is configurable: the public online example warns
+above 0.5 s local receipt age and discards results above 1.0 s without stopping
+the runner. Older 0.5 s hard-expiry trials below remain evidence for their
+recorded setup on a shared simulator/inference PC, not universal performance
+limits. See [output timing policy](ONLINE_INTEGRATION.md#output-age-warning-versus-hard-expiry).
+
 ## What changes at the simulator boundary
 
 | Boundary | Public MRP behavior |

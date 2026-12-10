@@ -15,6 +15,7 @@ import math
 from pathlib import Path
 import re
 import shutil
+import sys
 import time
 import uuid
 
@@ -24,9 +25,11 @@ from .online_policy import EgoFilterPolicy, check_output_freshness, filter_ego_d
 from .worker import OwnedJsonlWorker
 
 
-def _keys(value, fields, name):
-    if not isinstance(value, dict) or set(value) != set(fields):
-        raise ValueError(name + ' requires exactly: ' + ', '.join(sorted(fields)))
+def _keys(value, fields, name, optional=()):
+    if (not isinstance(value, dict) or not set(fields) <= set(value) or
+            set(value) - set(fields) - set(optional)):
+        raise ValueError(name + ' requires: ' + ', '.join(sorted(fields)) +
+                         ('; optional: ' + ', '.join(sorted(optional)) if optional else ''))
 
 
 def _seconds(value, name, zero=False):
@@ -106,7 +109,8 @@ def load_live_config(path):
     _seconds(worker['request_timeout_s'], 'worker.request_timeout_s')
     bundle_root = _path(path.parent, worker['bundle_root'])
     output = raw['output']
-    _keys(output, {'topic', 'status_topic', 'frame_id', 'max_receipt_age_s', 'no_bundle_timeout_s'}, 'output')
+    _keys(output, {'topic', 'status_topic', 'frame_id', 'max_receipt_age_s', 'no_bundle_timeout_s'},
+          'output', optional={'warn_receipt_age_s'})
     for name in ('topic', 'status_topic'):
         if not isinstance(output[name], str) or not output[name].startswith('/') or ' ' in output[name]:
             raise ValueError('output.' + name + ' must be an absolute ROS topic')
@@ -116,6 +120,11 @@ def load_live_config(path):
     if output['frame_id'] != sensor_config.lidar['frame_id']:
         raise ValueError('Output frame_id must be the actual configured native LiDAR frame')
     _seconds(output['max_receipt_age_s'], 'output.max_receipt_age_s')
+    warning_age = output.get('warn_receipt_age_s')
+    if warning_age is not None:
+        _seconds(warning_age, 'output.warn_receipt_age_s')
+        if warning_age >= output['max_receipt_age_s']:
+            raise ValueError('output.warn_receipt_age_s must be below output.max_receipt_age_s')
     _seconds(output['no_bundle_timeout_s'], 'output.no_bundle_timeout_s')
     _keys(raw['online_policy'], {'ego_filter'}, 'online_policy')
     ego_policy = EgoFilterPolicy.from_config(raw['online_policy']['ego_filter'])
@@ -162,13 +171,16 @@ def run_live(config_path, output_dir, duration_s=0, max_frames=0, *, dependencie
     deps = dependencies or {}
     config, ros, receiver, worker, topics, pool, session = None, None, None, None, [], None, None
     counts = {'submitted_frames': 0, 'published_frames': 0, 'dropped_frames': 0,
-              'ego_points_removed': 0, 'ego_boxes_removed': 0}
+              'ego_points_removed': 0, 'ego_boxes_removed': 0,
+              'published_with_age_warning': 0}
     summary = {'schema_version': 1, 'status': 'error', 'control_qualified': False,
                'config_path': str(Path(config_path).expanduser().resolve()), 'counts': counts,
                'verification': 'execution_evidence_only_not_a_driving_or_accuracy_result'}
     events = (output_dir / 'events.jsonl').open('x', encoding='utf-8')
     packets = (output_dir / 'packets.jsonl').open('x', encoding='utf-8')
     status_topic, last_status, run_started = None, [0.], None
+    last_warning, latest_receipt_age = [float('-inf')], [None]
+    latency_policy = {}
 
     def event(name, **details):
         value = dict(schema_version=1, event=name, monotonic_s=time.monotonic(), **details)
@@ -190,10 +202,31 @@ def run_live(config_path, output_dir, duration_s=0, max_frames=0, *, dependencie
             expected_frame_id=config['output']['frame_id'], submitted_epoch=bundle.metadata['epoch'],
             current_epoch=receiver.epoch,
             bundle_received_monotonic_s=min(bundle.receipt_monotonic_ns.values()) / 1e9,
-            now_monotonic_s=time.monotonic(), max_receipt_age_s=config['output']['max_receipt_age_s'])
+            now_monotonic_s=time.monotonic(), max_receipt_age_s=config['output']['max_receipt_age_s'],
+            warn_receipt_age_s=config['output'].get('warn_receipt_age_s'))
+
+    def latency_notice(freshness, request_id, published):
+        """Log every delayed result, with bounded terminal warnings (no packet rewrite)."""
+        latest_receipt_age[0] = freshness.receipt_age_s
+        hard_expired = freshness.reason == 'bundle_receipt_expired'
+        if not hard_expired and not freshness.warning:
+            return
+        event('latency_warning' if published else 'latency_expired',
+              request_id=request_id, receipt_age_s=freshness.receipt_age_s,
+              published=published, latency_policy=latency_policy)
+        now = time.monotonic()
+        if now - last_warning[0] >= 1.:
+            last_warning[0] = now
+            print('[perception] WARN input age {:.3f}s: {}; warning={}, hard={:.3f}s. '
+                  'Age is local input receipt to output check, not GPU-only latency.'.format(
+                      freshness.receipt_age_s,
+                      'publishing delayed result' if published else 'dropping this result; runner continues',
+                      latency_policy.get('warn_receipt_age_s'), latency_policy['max_receipt_age_s']),
+                  file=sys.stderr, flush=True)
 
     def drop_output(freshness, request_id):
         counts['dropped_frames'] += 1
+        latency_notice(freshness, request_id, published=False)
         event('output_dropped', request_id=request_id, reason=freshness.reason,
               receipt_age_s=freshness.receipt_age_s)
 
@@ -203,7 +236,8 @@ def run_live(config_path, output_dir, duration_s=0, max_frames=0, *, dependencie
             return
         last_status[0] = now
         value = event('status', state=state, counts=dict(counts), control_qualified=False,
-                      ego_filter_enabled=bool(config and config['ego_policy'].enabled))
+                      ego_filter_enabled=bool(config and config['ego_policy'].enabled),
+                      latency_policy=latency_policy, latest_receipt_age_s=latest_receipt_age[0])
         if status_topic is not None and ros is not None and ros.is_connected:
             status_topic.publish({'data': json.dumps(value, allow_nan=False, separators=(',', ':'))})
 
@@ -219,12 +253,17 @@ def run_live(config_path, output_dir, duration_s=0, max_frames=0, *, dependencie
 
     try:
         config = load_live_config(config_path)
+        latency_policy.update(warn_receipt_age_s=config['output'].get('warn_receipt_age_s'),
+                              max_receipt_age_s=config['output']['max_receipt_age_s'])
         summary.update(calibration_sha256=config['calibration_sha256'],
                        frame_id=config['output']['frame_id'],
                        acquisition_clock_domain=config['sensor_config'].timing['clock_domain'],
                        acquisition_provenance=config['sensor_config'].timing['source'],
                        acquisition_exposure_time_verified=False,
-                       ego_filter_enabled=config['ego_policy'].enabled)
+                       ego_filter_enabled=config['ego_policy'].enabled,
+                       latency_policy=latency_policy)
+        event('latency_policy', **latency_policy,
+              note='Editable host-receipt budgets, not a universal driving-safety deadline')
         (output_dir / 'config.json').write_text(json.dumps(config['raw'], indent=2) + '\n', encoding='utf-8')
         if 'ros_factory' in deps:
             ros = deps['ros_factory'](config['rosbridge'])
@@ -317,12 +356,16 @@ def run_live(config_path, output_dir, duration_s=0, max_frames=0, *, dependencie
                 connected()
                 packet_topic.publish({'data': line})
                 counts['published_frames'] += 1
+                if freshness.warning:
+                    counts['published_with_age_warning'] += 1
+                latency_notice(freshness, request_id, published=True)
                 packets.write(line + '\n')
                 packets.flush()
                 event('packet_published', request_id=request_id, receipt_age_s=freshness.receipt_age_s,
+                      age_warning=freshness.warning,
                       removed_points=removed_points, removed_boxes=removed_boxes,
                       detections=len(packet['detections']))
-                status('streaming')
+                status('streaming_delayed' if freshness.warning else 'streaming', force=freshness.warning)
             finally:
                 # An interrupted/disconnected inference must be stopped before
                 # deleting files that its worker may still be reading.
@@ -391,6 +434,9 @@ def main(argv=None):
             print(json.dumps({'status': 'config_checked', 'frame_id': config['output']['frame_id'],
                               'calibration_sha256': config['calibration_sha256'],
                               'ego_filter_enabled': config['ego_policy'].enabled,
+                              'latency_policy': {
+                                  'warn_receipt_age_s': config['output'].get('warn_receipt_age_s'),
+                                  'max_receipt_age_s': config['output']['max_receipt_age_s']},
                               'control_qualified': False}))
             return 0
         if args.output is None:

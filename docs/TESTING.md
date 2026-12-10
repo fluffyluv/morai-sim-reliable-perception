@@ -8,7 +8,13 @@ on 2026-12-10 after correcting the workstation clock. See [the port record](MRP_
 
 The compact machine-readable summary is
 [`framework_verification.json`](../results/framework_verification.json).
-The current candidate passed **381 CPU tests**. The
+The current candidate passed **408 CPU tests**. The
+[latency-policy check](../results/latency_policy_verification.json) separates
+the public example's 0.5 s warning from its 1.0 s hard per-result expiry and
+retains the previous loaded-host measurements as historical evidence, not a
+universal framework limit. Relaxed admission is not faster inference or control
+qualification. Existing private hard-expiry settings are preserved.
+The preceding 381-test
 [private-delivery qualification](../results/private_delivery_verification.json)
 records full selected-input integrity, restored-data/model execution, empty
 annotation handling and a fix preserving original source IDs in inference
@@ -17,7 +23,9 @@ The preceding 361-test
 [host-decoder follow-up](../results/live_decoder_followup.json) records scalar/vector
 parity, lower PointCloud2 conversion cost and a real parked validator lifecycle.
 It also retains the negative fixed-duration result: 31/33 results expired under
-the unchanged 0.5 s policy. A short three-packet check is not steady delivery.
+that revision's unchanged 0.5 s hard policy on the shared MRP/inference host.
+A short three-packet check is not steady delivery; another host needs its own
+measurement rather than inheriting this machine's observed timing.
 The preceding 349-test revision's independent GPU-image build,
 new parked MRP capture, initial-reconnect recovery and live freshness failures
 are recorded in [`release_qualification.json`](../results/release_qualification.json).
@@ -58,10 +66,11 @@ morai-rp validate --config configs/validation/replay.json \
 
 | Check | Evidence and boundary |
 | --- | --- |
+| Separate latency warning/hard expiry | CPU boundary, legacy-config, status/logging and post-filter expiry tests. In 35 s while parked, 18 independently checked packets aged 0.507–0.803 s published with warnings; one 2.189 s cold result was dropped without stopping. Current example: warn above 0.5 s, drop above 1.0 s; unchanged acquisition and packet schema. This changes admission, not inference speed or a universal safe driving deadline. |
 | Historical selected-input audit | 30,750 scenes, 123,000 JPEGs and 215,250 selected sensor/GT files checked against source hashes; finite unit-intensity XYZI and retained box/native-corner consistency passed. No train/val layout-ID or exact sensor-group overlap was found. This is not full visual annotation certification or cross-domain independence. |
 | Restored data/model and source identity | New recipe-built image, 58 matching runtime/frozen-source hashes; only restored candidates mounted. All 46 source IDs preserved through inference, empty annotations loaded/inferred, one actual-data random-start training iteration/validation/save and two persistent requests passed. No new AP, convergence or autonomous-drive result. |
 | Requested bundle verifier | CPU malformed-path/link/checksum/duplicate/missing-file cases plus full private shard/member checksum verification. It never extracts or executes a checkpoint. These are integrity checks, not authorship/redistribution approval. |
-| Host PointCloud2 decoder follow-up | Optional NumPy vectorization with dependency-free fallback and synthetic byte/error parity tests. Observed conversion median changed from 135 ms to about 30 ms in parked live checks; these are not isolated speed benchmarks. The 35 s candidate run delivered only 2/33 requests under 0.5 s, so stable live output remains unqualified. |
+| Host PointCloud2 decoder follow-up | Optional NumPy vectorization with dependency-free fallback and synthetic byte/error parity tests. Observed conversion median changed from 135 ms to about 30 ms in the new ROS/WebSocket receiver; the historical native-ROS competition bridge already used NumPy views. These loaded-host durations are not isolated speed benchmarks. The then-configured 0.5 s hard budget admitted only 2/33 requests in 35 s; that host observation is not an intrinsic framework limit. |
 | Actual parked validator lifecycle | Native scenario load, expected-pose match, 42 fresh telemetry samples, expected `NO_DEPARTURE`, owned cleanup and verified Park. No user stack or controller was started; this is not a driving-success result. |
 | Independent public-source GPU image | Pinned public base, uncached project builds, new MMCV/BEVFusion operations; synthetic training/validation/save, strict E12 inference on three new MRP captures and two stdio requests passed execution checks. No retained ops were mounted. Small numerical differences prevent a bitwise-parity claim. |
 | MRP network recovery and repeat loads | After reconnecting both Ego network panels, two six-load runs and a three-scene native campaign completed without per-scene manual reconnects. Restarting the bridge did not automatically reconnect MRP during the observed window; its Connected label was stale. Vendor root cause is not established. |

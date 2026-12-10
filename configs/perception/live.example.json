@@ -17,7 +17,8 @@
     "topic": "/morai_reliable/detections_json",
     "status_topic": "/morai_reliable/perception_status",
     "frame_id": "lidar",
-    "max_receipt_age_s": 0.5,
+    "warn_receipt_age_s": 0.5,
+    "max_receipt_age_s": 1.0,
     "no_bundle_timeout_s": 10.0
   },
   "online_policy": {

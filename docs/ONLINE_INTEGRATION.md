@@ -111,15 +111,28 @@ No source checkout or retained operation binaries need to be mounted:
 The bridge process stays on the host; only the detector runs in this
 network-isolated container. After stopping the runner, inspect that exact
 container name and stop it if still present. Do not use a global container
-kill/prune command. The newest [qualification](../results/release_qualification.json)
-includes failed 0.5 s live-expiry checks: image construction and successful
-inference do not establish that this host meets the example's timing budget.
-The subsequent [host-decoder check](../results/live_decoder_followup.json)
+kill/prune command. The earlier [qualification](../results/release_qualification.json)
+and [host-decoder check](../results/live_decoder_followup.json)
+record the reference RTX 5060 Ti workstation running MRP and inference
+concurrently, not an intrinsic framework latency limit. Those sessions used a
+0.5 s hard output-age budget; the fixed 35 s decoder follow-up delivered 2/33
+requests within it. The decoder check
 reduced observed PointCloud2 conversion cost using NumPy from the export extra;
-the scalar fallback remains available without NumPy. The GPU image and expiry
-policy did not change. Three packets passed in a short check, but a fixed
-35 s repeat delivered only 2/33 requests and expired the rest. Do not treat
-occasional fresh output as a sustained-rate or control qualification.
+the scalar fallback remains available without NumPy. Its 135 ms to about 30 ms
+observations concern this new ROS-over-WebSocket receiver, not a measured
+bottleneck or optimization gain in the historical native-ROS competition
+bridge, which already used NumPy field views. They include loaded-host
+scheduling and are not isolated decoder benchmarks.
+
+The current example separates a **0.5 s warning** from **1.0 s hard expiry**.
+See [the policy check](../results/latency_policy_verification.json) and the
+editable budgets below. A larger budget can admit more delayed packets; it
+does not make inference faster. A faster or separate simulator PC may perform
+better, but must be measured rather than assumed to meet a deadline.
+In the 35 s parked follow-up, 18 packets with receipt ages of 0.507–0.803 s
+were independently received with warnings; one cold result aged 2.189 s was
+dropped and the runner continued. These are local shared-host observations,
+not a sustained high-rate driving demonstration.
 
 Then check the configuration:
 
@@ -191,6 +204,50 @@ geometric-center boxes, class and score. No velocity, UUID, static/dynamic
 decision or future path is invented to make a downstream message look complete.
 If your consumer requires them, connect and validate an actual tracker.
 
+## Output age: warning versus hard expiry
+
+In the runnable `live.example.json`, edit the **output** section:
+
+```json
+{
+  "warn_receipt_age_s": 0.5,
+  "max_receipt_age_s": 1.0
+}
+```
+
+These are example host-input-receipt-to-publication budgets, **not universal
+safe driving limits** or GPU-only processing times. Age includes sensor
+bundling, conversion, model work and host scheduling after the oldest component
+reaches the Python receiver. It does not measure prior network or sensor delay.
+
+| Local receipt age at the final output check | Behavior with this example |
+| --- | --- |
+| Up to 0.5 s | Publish the checked packet normally |
+| Above 0.5 s, up to 1.0 s | Publish unchanged; emit latency warnings, delayed-frame counts and status evidence |
+| Above 1.0 s | Drop this result, log expiry and continue with the next fresh bundle; do not terminate the runner or send a fake empty frame |
+
+Terminal warnings are limited to about one per second; JSONL events record each
+delayed publication/expiry. The status topic and summary expose both budgets,
+the latest checked receipt age and `published_with_age_warning`. Detection JSON
+keeps its strict v1 schema and original acquisition stamp. No delayed packet is
+retimestamped, repeated or described as a new observation.
+`control_qualified: false` is informational, not an additional start or output
+gate; it does not block these publications or claim to certify the consumer.
+
+`warn_receipt_age_s` is optional (`null` disables just the warning), and must be
+positive and below the hard maximum when set. Existing private configs that
+only specify `max_receipt_age_s: 0.5` **retain their 0.5 s hard limit**. To adopt
+the new example, explicitly add the warning and change that maximum to 1.0;
+updating the checkout does not rewrite private files. Both budgets are editable
+for a measured application. One second is not intrinsically safe at highway
+speed: the consuming tracker/planner still owns its input-age, transforms and
+degraded/stopping policy.
+
+Wrong-session, changed-frame, invalid packet, clock reset and disconnect
+checks are not softened by a latency warning. Separate sensor input-age and
+cross-camera skew bounds also remain unchanged. If a stream is already stale
+before bundling, increasing only the output allowance will not repair it.
+
 ## Explicit ego-footprint policy
 
 An Ego proposal appeared when the raw native point cloud was fed to the
@@ -203,11 +260,12 @@ contains the `online_policy` subsection. Its defaults are:
 
 This is a policy-helper example, not a complete runner config. For execution
 use `live.example.json`: its `online_policy` contains only `ego_filter`, and
-expiry is configured separately as `output.max_receipt_age_s`. The runner does
-not infer a same-clock acquisition-age mapping from the helper's optional field.
+the output budgets are configured separately as `output.warn_receipt_age_s`
+and `output.max_receipt_age_s`. The runner does not infer a same-clock
+acquisition-age mapping from the helper's optional field.
 
-- `max_receipt_age_s: 0.5`: an editable input-to-publication expiry example, not
-  a guaranteed inference latency or a universal safe driving limit.
+- `warn_receipt_age_s: 0.5`, `max_receipt_age_s: 1.0`: the two editable output
+  budgets above, not inference-speed claims.
 - `max_acquisition_age_s: null`: no cross-clock acquisition-age subtraction.
 - `ego_filter.enabled: false`, `bounds_m: null`, no calibration/source claim.
 - `detection_policy: center_inside`, used only after the filter is explicitly
@@ -298,7 +356,8 @@ Before publication, `check_output_freshness` validates the packet and checks:
 2. The response is declared `live` and has the exact expected LiDAR frame and
    acquisition stamp/provenance.
 3. The originating bundle's **oldest component local receipt** has not exceeded
-   `max_receipt_age_s` using the same local monotonic clock.
+   the hard `max_receipt_age_s` using the same local monotonic clock. Exceeding
+   only the optional `warn_receipt_age_s` produces a usable but warned decision.
 4. If independently qualified same-domain acquisition time is available, its
    optional acquisition-age bound also passes. Matching domain names alone do
    not establish that qualification.
@@ -317,7 +376,7 @@ fresh perception. The downstream tracker/controller must expire its last input
 and stop or follow its independently reviewed degraded policy. Silence on a
 topic does not itself brake a vehicle.
 
-The pure helper's `FreshnessDecision` reports `usable`, `reason`, and local
+The pure helper's `FreshnessDecision` reports `usable`, `reason`, `warning`, and local
 receipt/acquisition ages where available. It does not enforce downstream input
 timeouts after publication, observe clocks continuously, synchronize sensors,
 or authorize vehicle movement.

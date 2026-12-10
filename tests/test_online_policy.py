@@ -149,6 +149,40 @@ def test_late_model_response_expires_from_input_receipt_not_new_response_time():
     assert result.receipt_age_s == 5.
 
 
+@pytest.mark.parametrize('age,usable,warning,reason', [
+    (.1, True, False, 'fresh_local_receipt'),
+    (.5, True, False, 'fresh_local_receipt'),
+    (.75, True, True, 'receipt_age_warning'),
+    (1., True, True, 'receipt_age_warning'),
+    (1.001, False, False, 'bundle_receipt_expired')])
+def test_warning_and_hard_expiry_are_separate_inclusive_budgets(age, usable, warning, reason):
+    result = decision(now_monotonic_s=20.+age, warn_receipt_age_s=.5, max_receipt_age_s=1.)
+    assert (result.usable, result.warning, result.reason) == (usable, warning, reason)
+    assert result.receipt_age_s == pytest.approx(age)
+
+
+def test_missing_warning_preserves_legacy_hard_expiry_without_implicit_relaxation():
+    assert not decision(now_monotonic_s=20.75).usable
+    result = decision(now_monotonic_s=20.75, max_receipt_age_s=1.)
+    assert result.usable and not result.warning
+
+
+@pytest.mark.parametrize('change,reason', [
+    ({'current_epoch': 3}, 'connection_epoch_changed'),
+    ({'expected_frame_id': 'map'}, 'frame_id_mismatch'),
+    ({'expected_acquisition': acquisition(sec=11)}, 'acquisition_identity_mismatch'),
+    ({'acquisition_now': acquisition(sec=11), 'max_acquisition_age_s': .3}, 'acquisition_expired')])
+def test_warning_budget_never_overrides_identity_epoch_or_acquisition_rejection(change, reason):
+    result = decision(now_monotonic_s=20.75, warn_receipt_age_s=.5, max_receipt_age_s=1., **change)
+    assert not result.usable and not result.warning and result.reason == reason
+
+
+@pytest.mark.parametrize('warning', [0, -.1, True, float('nan'), float('inf'), 1., 2.])
+def test_warning_age_must_be_finite_positive_and_below_hard_expiry(warning):
+    with pytest.raises(ValueError, match='warn_receipt_age_s'):
+        decision(warn_receipt_age_s=warning, max_receipt_age_s=1.)
+
+
 @pytest.mark.parametrize('mode', ['offline', 'replay'])
 def test_offline_probe_or_replay_never_published_as_live(mode):
     original = packet()
@@ -186,3 +220,5 @@ def test_public_policy_example_is_disabled_and_does_not_claim_measured_dimension
     p = EgoFilterPolicy.from_config(config['online_policy']['ego_filter'])
     assert not p.enabled and p.bounds_m is None and not p.reviewed_for_sensor_setup
     assert config['online_policy']['max_receipt_age_s'] > 0
+    assert config['online_policy']['warn_receipt_age_s'] == .5
+    assert config['online_policy']['max_receipt_age_s'] == 1.
