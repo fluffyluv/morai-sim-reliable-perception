@@ -4,6 +4,9 @@ The implementation target is **personal MRP 26.R1.H3**, not the MR competition
 runtime. Tests below were run during extraction on 2026-12-11. Historical paper
 metrics remain separate from these software checks.
 
+The compact machine-readable summary is
+[`framework_verification.json`](../results/framework_verification.json).
+
 ## Reproduce the CPU checks
 
 From a fresh checkout:
@@ -38,6 +41,7 @@ morai-rp validate --config configs/validation/replay.json \
 | Preserved native MRP data | Four PNGs, 19,200 XYZI points and native component GT parsed; calibration agreed with the historical helper within 1.67e-16; two object-bearing camera views checked against native GT, maximum screen difference 0.531 px |
 | BEVFusion source and checkpoint | Exact upstream source patch verified; reference E12 state dict loaded strictly, one preserved MRP frame completed GPU AMP inference |
 | Fresh training execution | One synthetic GPU training step, validation and checkpoint save completed; this is not a convergence or AP result |
+| Offline generation scale | 30,750 synthetic scenarios and 30,750 sidecars generated and checksum-verified in temporary RAM storage; no simulator/sensor acquisition or diversity-performance claim |
 
 The detailed native-data report is
 [`mrp_native_contract_verification.json`](../results/mrp_native_contract_verification.json).
