@@ -29,20 +29,49 @@ CAPTURE_ID = re.compile(r"^\d{2}-\d{2}-\d{2}-\d{2}-\d{2}-\d{2}-\d{6}$")
 
 
 def capture_id(path):
-    name = Path(path).name
+    name = os.path.basename(path) if isinstance(path, str) else path.name
     stem = name.split("_", 1)[0].rsplit(".", 1)[0]
     return stem if CAPTURE_ID.fullmatch(stem) else None
 
 
-def _inventory(root):
+def _native_entries(root):
+    """Yield matching names before requesting any per-file metadata.
+
+    Scandir can obtain directory type from directory entries. More importantly,
+    known old captures are filtered by filename before is_file/stat, avoiding a
+    metadata lookup for every historical file on each 100 ms poll.
+    """
+    with os.scandir(root) as sensors:
+        for sensor in sensors:
+            if not sensor.is_dir(follow_symlinks=False):
+                continue
+            with os.scandir(sensor.path) as entries:
+                for entry in entries:
+                    ident = capture_id(entry.name)
+                    if ident is not None:
+                        yield sensor.name, entry, ident
+
+
+def _baseline_capture_ids(root):
+    """Names-only baseline; no old point/image contents or file stat needed.
+
+    Even an incomplete or nonregular old timestamp name is conservatively
+    excluded. It cannot become the new request's accepted snapshot later.
+    """
+    return {ident for _, _, ident in _native_entries(root)}
+
+
+def _inventory(root, exclude_capture_ids=None):
+    """Return full metadata for relevant files, optionally excluding old IDs."""
+    excluded = exclude_capture_ids if exclude_capture_ids is not None else set()
     result = {}
-    for sensor in Path(root).iterdir():
-        if sensor.is_symlink() or not sensor.is_dir():
+    for sensor_name, entry, ident in _native_entries(root):
+        if ident in excluded:
             continue
-        for path in sensor.iterdir():
-            if path.is_file() and not path.is_symlink() and capture_id(path):
-                stat = path.stat()
-                result[str(path.relative_to(root))] = (stat.st_size, stat.st_mtime_ns)
+        if not entry.is_file(follow_symlinks=False):
+            continue
+        stat = entry.stat(follow_symlinks=False)
+        result[sensor_name + "/" + entry.name] = (stat.st_size, stat.st_mtime_ns)
     return result
 
 
@@ -66,12 +95,14 @@ def wait_for_capture(sensor_dir, before, patterns, timeout_s=90.0, stable_s=0.6,
                      allow_empty=False, poll_s=0.1):
     """Match exact new timestamps across sensors, not independent nearest files."""
     sensor_dir = Path(sensor_dir)
+    # Both a legacy full inventory mapping and a names-only ID baseline are
+    # accepted. Input evidence is not edited or normalized on disk.
     baseline_ids = {capture_id(name) for name in before}
     previous = None
     stable_since = None
     deadline = time.monotonic() + timeout_s
     while time.monotonic() < deadline:
-        current = _inventory(sensor_dir)
+        current = _inventory(sensor_dir, exclude_capture_ids=baseline_ids)
         new_ids = {capture_id(name) for name in current} - baseline_ids
         if len(new_ids) > 1:
             raise RuntimeError("Multiple new capture IDs: another collector or unsolicited save is active")
@@ -291,12 +322,12 @@ def capture_campaign(backend, manifest_path, scenario_dir, sensor_data_dir, outp
                     raise RuntimeError("Park/stationary state was not verified; no sensor save requested")
                 _reject_observed_collision(backend)
                 for warmup_index in range(warmup_count):
-                    warmup_before = _inventory(sensor_dir)
+                    warmup_before = _baseline_capture_ids(sensor_dir)
                     backend.save_sensor_data()
                     warmup_id, warmup_files = wait_for_capture(sensor_dir, warmup_before, patterns,
                                                                timeout_s, stable_s, allow_empty=True)
                     _copy_group(sensor_dir, warmup_files, output / "warmup" / ident / str(warmup_index))
-                before = _inventory(sensor_dir)
+                before = _baseline_capture_ids(sensor_dir)
                 requested_at = time.time()
                 backend.save_sensor_data()
                 capture_ident, files = wait_for_capture(sensor_dir, before, patterns, timeout_s, stable_s,

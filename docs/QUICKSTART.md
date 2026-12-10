@@ -10,7 +10,7 @@ actually been exercised, see [Verification](TESTING.md).
 On Linux with Python 3.8 or newer:
 
 ```bash
-git clone https://github.com/fluffyluv/morai-sim-reliable-perception.git
+git clone --branch framework/mrp-public-release https://github.com/fluffyluv/morai-sim-reliable-perception.git
 cd morai-sim-reliable-perception
 python3 -m venv .venv
 source .venv/bin/activate
@@ -115,7 +115,7 @@ Then follow [the BEVFusion guide](BEVFUSION.md). Model weights are available onl
 
 ## Connect your driving stack
 
-First run the [synthetic replay](VALIDATION.md#offline-replay). For live tests, edit `configs/validation/live.example.json` with your scenario basenames, expected start and goal, model/planner startup, readiness/route preparation, controller start and recording commands. The framework does not choose a route or implement a general-purpose planner.
+First run the [synthetic replay](VALIDATION.md#start-with-the-offline-regression). For live tests, edit `configs/validation/live.example.json` with your scenario basenames, expected start and goal, model/planner startup, readiness/route preparation, controller start and recording commands. The framework does not choose a route or implement a general-purpose planner.
 
 ```bash
 morai-rp validate --config local/validation.json --output work/live-validation \

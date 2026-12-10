@@ -98,6 +98,12 @@ training or inference on a tiny scan as a worst-case memory/latency guarantee.
 **Replay exits 1.** The supplied replay contains deliberate failed/incomplete
 cases. Inspect CSV/JSON verdicts; exit 1 is expected for that mixed example.
 
+**TIMEOUT only on a heavily loaded PC.** The 60 s criterion is wall-clock time.
+Fresh messages do not prove that simulator physics is keeping up with real
+time. Record CPU/GPU load and simulation progress before attributing a timeout
+to the detector or planner. No real-time-factor measurement or automatic
+deadline rescaling is provided.
+
 **Collision telemetry missing / system error.** Select the documented heartbeat
 or event contract to match your simulator. An event-only stream needs a recent
 publisher-presence check. No collision message is not evidence that collision

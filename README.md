@@ -23,11 +23,13 @@ You need your own MORAI license and installed simulator. Simulator executables, 
 This is an alpha source release. Code-license selection is pending; see
 [the attribution and permission boundaries](THIRD_PARTY_NOTICES.md).
 Dataset/model access remains separately approved by the author.
+The implementation is currently on the `framework/mrp-public-release` preview
+branch while the release review is open; clone that branch for the commands below.
 
 ## Quick start without a simulator
 
 ```bash
-git clone https://github.com/fluffyluv/morai-sim-reliable-perception.git
+git clone --branch framework/mrp-public-release https://github.com/fluffyluv/morai-sim-reliable-perception.git
 cd morai-sim-reliable-perception
 python3 -m venv .venv
 source .venv/bin/activate

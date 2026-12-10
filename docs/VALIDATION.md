@@ -59,6 +59,14 @@ begins loading. At exactly the deadline, a goal that already satisfies the hold
 condition can pass; later arrival cannot. Long gaps cannot be mistaken for
 twenty seconds of stationary evidence.
 
+The deadline is **wall time**, not simulated physics time. If MRP slows down
+under CPU/GPU load while still publishing fresh telemetry, a run can reach
+`TIMEOUT` without proving a perception or planning defect. This runner does not
+measure or correct the simulator's real-time factor. Record resource load and
+simulation progress when interpreting a timeout, and compare algorithms under
+comparable simulator load. Telemetry-loss classification catches missing data,
+not every kind of simulator slowdown.
+
 Goal coordinates must use the **same XY frame as the telemetry**. The default
 MRP adapter uses MORAI Ego position, not an Autoware map coordinate conversion.
 If your planner accepts a different frame, convert the goal in your preparation
@@ -96,6 +104,11 @@ clocks rather than producing a misleading pass.
 Each `commands` stage is a list of argument arrays, not a shell command string.
 No implicit shell, `sudo`, `killall`, Docker prune or system-wide ROS shutdown
 is executed.
+
+Live command hooks are executable instructions, not passive data. Use only
+configs you have reviewed and trust; an arbitrary command array can still run
+an arbitrary program. Keep credentials and private paths out of shared configs
+and review the saved command/log evidence before publishing it.
 
 ```json
 {

@@ -5,10 +5,11 @@ from pathlib import Path
 import struct
 import tempfile
 import unittest
+from unittest.mock import patch
 import zlib
 
 from morai_reliable.dataset import capture_campaign, export_frames, generate_campaign
-from morai_reliable.dataset.capture import _copy_group, audit_capture, wait_for_capture
+from morai_reliable.dataset.capture import _baseline_capture_ids, _copy_group, _inventory, audit_capture, wait_for_capture
 from morai_reliable.dataset.common import atomic_json, canonical_mrp, safe_relative, sha256
 from morai_reliable.dataset.generation import ego_only_network, set_existing
 from morai_reliable.dataset.native import corners_from_box, parse_native, validate_png
@@ -313,6 +314,58 @@ class DatasetTests(unittest.TestCase):
             write_native(root, "26-01-01-00-00-00-000002")
             with self.assertRaises(RuntimeError):
                 wait_for_capture(root, {}, ["LIDAR_5/{capture}_Intensity.bin"], timeout_s=0.1)
+
+    def test_wait_does_not_stat_or_read_baseline_sensor_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            old = "26-01-01-00-00-00-000001"
+            new = "26-01-01-00-00-00-000002"
+            write_native(root, old)
+            import os
+            real_scandir = os.scandir
+            metadata_calls = []
+
+            class EntryView:
+                def __init__(self, entry):
+                    self.entry = entry
+                    self.name, self.path = entry.name, entry.path
+                def is_dir(self, **kwargs):
+                    return self.entry.is_dir(**kwargs)
+                def is_file(self, **kwargs):
+                    metadata_calls.append((self.name, "is_file"))
+                    return self.entry.is_file(**kwargs)
+                def stat(self, **kwargs):
+                    metadata_calls.append((self.name, "stat"))
+                    return self.entry.stat(**kwargs)
+
+            class ScandirView:
+                def __init__(self, path):
+                    self.iterator = real_scandir(path)
+                def __enter__(self):
+                    self.iterator.__enter__()
+                    return self
+                def __iter__(self):
+                    return (EntryView(entry) for entry in self.iterator)
+                def __exit__(self, *args):
+                    return self.iterator.__exit__(*args)
+
+            with patch("morai_reliable.dataset.capture.os.scandir", ScandirView):
+                baseline = _baseline_capture_ids(root)
+                self.assertEqual(baseline, {old})
+                self.assertEqual(metadata_calls, [])
+                write_native(root, new)
+                with patch("pathlib.Path.open", side_effect=AssertionError("Inventory must not read sensor payloads")):
+                    ident, files = wait_for_capture(root, baseline,
+                        ["LIDAR_5/{capture}_Intensity.bin"], timeout_s=1, stable_s=0.004, poll_s=0.001)
+            self.assertEqual(ident, new)
+            self.assertTrue(files)
+            self.assertTrue(metadata_calls)
+            self.assertTrue(all(name.startswith(new) for name, _ in metadata_calls))
+            self.assertGreater(sum(kind == "stat" for _, kind in metadata_calls), len(files))
+            # The optional complete metadata inventory is still available.
+            complete = _inventory(root)
+            self.assertTrue(any(old in name for name in complete))
+            self.assertTrue(any(new in name for name in complete))
 
     def test_timeout_retains_partial_native_capture(self):
         with tempfile.TemporaryDirectory() as tmp:

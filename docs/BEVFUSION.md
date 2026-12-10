@@ -31,6 +31,11 @@ training run is not claimed to reproduce its original initialization, optimizer
 history, exact training bytes, or reported AP. The new MRP capture bridge is also
 not a re-release of the historical 30,750-scene campaign. MRP asset availability,
 sensor geometry and image conditions can differ from the competition MR build.
+An exercised preserved MRP frame produced four proposals for three annotated
+pedestrians, including an extra vehicle proposal near Ego. Pipeline execution
+and calibration checks therefore must not be read as correct recognition or
+validated cross-build accuracy. Inspect your own images and predictions before
+using the requested competition checkpoint downstream.
 
 ## 1. Requirements and storage
 
@@ -211,7 +216,35 @@ precision. Inference exports geometric-center LiDAR boxes, class IDs and scores,
 with V/P/O thresholds 0.40/0.10/0.10 and class-aware rotated NMS IoU 0.50.
 Evaluation does not apply those qualitative display thresholds/NMS.
 
-## 5. Optional acceleration
+## 5. Inspect your own RGB, points and detections
+
+The lightweight renderer needs only NumPy and Pillow, not PyTorch, CUDA or a
+running simulator. Use the same derived directory and JSONL written above:
+
+```bash
+python integrations/bevfusion/render.py \
+  --data-root work/bevfusion_data \
+  --detections work/model/detections.jsonl \
+  --split val --frame-index 0 --show-gt \
+  --output work/model/view_000.png
+```
+
+It writes a new PNG with four real camera inputs and an equal-scale LiDAR BEV.
+Blue boxes are predictions; optional orange boxes are the derived upright GT
+enclosures, not a second detector. Native image aspect ratios are preserved.
+Use `--bev-range -5 40 -15 15` to inspect a near-field region in metres; the
+default is the full X ±100 m, Y ±30 m reference range. Existing output images
+are not overwritten. For a training scene, select `--split train` consistently
+in both inference and rendering.
+
+This is qualitative inspection, not AP or visibility evidence. Projection uses
+the supplied calibration and skips a camera box if any corner crosses the
+optical near plane; it does not test occlusion. Missing camera overlays therefore
+do not imply missing model outputs. Boxes outside the selected BEV region are
+omitted from that panel. Inspect source images, calibration and native GT when
+a projection looks wrong; do not infer label quality from wireframes alone.
+
+## 6. Optional acceleration
 
 First establish unaccelerated predictions on your own data and GPU. Add
 `--parallel-camera --head-sdpa --head-cache` to `infer` or `evaluate` only after
@@ -244,7 +277,7 @@ historical benchmark, which used separately qualified runtime settings.
 
 ## Verification boundary
 
-The public extraction was checked with seven CPU tests, pinned-source fetch and
+The public extraction was checked with eleven CPU tests, pinned-source fetch and
 patch hashes, real MMDetection3D config resolution, CPU construction of the
 49,892,589-parameter model, a strict E12 state-dict load with all keys matching,
 optional head-wrapper installation, and train/validation data-pipeline batches
@@ -256,6 +289,9 @@ target. All 390 saved Adam parameter states advanced to step 1, checkpoint savin
 and validation completed, and the process exited normally. Eager and optional
 parallel-camera/head inference both wrote 7D detections. These are execution
 checks, not meaningful AP, latency, memory-capacity or driving-safety evidence.
+A previously preserved MRP native frame also passed calibration, conversion,
+GPU inference and the four-view/BEV renderer. Those private RGB inputs remain
+outside this repository; no newly connected MRP capture or live drive is implied.
 Details and remaining unverified paths are in
 [`VERIFICATION.json`](../integrations/bevfusion/VERIFICATION.json).
 

@@ -12,7 +12,15 @@
     "mmengine": "0.10.7"
   },
   "checks": {
-    "cpu_unit_tests": {"passed": 7, "failed": 0},
+    "cpu_unit_tests": {"passed": 11, "failed": 0},
+    "qualitative_renderer": {
+      "status": "passed",
+      "dependencies": "NumPy and Pillow only; no Torch or GPU",
+      "cpu_tests": 4,
+      "checks": ["known LiDAR-to-camera projection", "near-plane rejection", "sample/origin matching", "input path boundary", "four camera views and equal-scale BEV", "new PNG output without overwrite"],
+      "preserved_mrp_frame": "Rendered four captured RGB views, 19200 LiDAR points, four model predictions and three optional derived upright GT boxes to a private 1728x832 PNG",
+      "note": "Qualitative view only; no occlusion/visibility, detection accuracy or new live-session claim. Private capture images are not distributed."
+    },
     "clean_lightweight_export_install": {
       "status": "passed",
       "environment": "Fresh Python 3.8 virtual environment with only Pillow 9.5.0 added",
