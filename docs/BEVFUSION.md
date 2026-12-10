@@ -96,6 +96,11 @@ qualification tasks. See [the new build record](../results/release_qualification
 
 ## 2. Supply real sensor calibration
 
+If you received the approved **historical training-ready bundle**, use its
+relative JSON infos and unit-intensity points directly; skip native capture
+conversion below. See [its dataset card](REFERENCE_DATASET.md). Do not divide
+those points by 255 or recompress the JPEGs again.
+
 Export your currently connected MRP sensor setup to a private JSON file, then
 derive the calibration from that same setup:
 
@@ -209,6 +214,11 @@ content; do not load arbitrary files from strangers. The reference E12 file is
 215,840,895 bytes (205.84 MiB), SHA256 recorded in the source lock. No weight is
 downloaded by these commands.
 
+The [metadata-cleaned delivery candidate](REFERENCE_MODEL.md#prepared-transfer-candidate)
+uses `E12_reference_weights.pth` with identical tensors. Substitute that filename
+explicitly in the examples, or mount the approved file at the example's
+container path. Do not assume that a familiar filename establishes identity.
+
 ```bash
 docker run --rm --gpus all \
   -v "$PWD/work/bevfusion_data:/data:ro" \
@@ -234,6 +244,14 @@ Do not directly compare these values with a table using another region or
 precision. Inference exports geometric-center LiDAR boxes, class IDs and scores,
 with V/P/O thresholds 0.40/0.10/0.10 and class-aware rotated NMS IoU 0.50.
 Evaluation does not apply those qualitative display thresholds/NMS.
+
+The reference dataset adapter preserves the annotation's string or integer ID
+as `source_sample_idx`, separately from MMEngine's numeric dataset position.
+Inference JSON uses the original ID so results can be joined to the correct
+camera/GT record. If an older image emitted `0`, `1`, ... for string IDs, rebuild
+the current image and rerun inference; do not guess a frame mapping to hide the
+renderer mismatch. The retained plugin implementation and model tensors are
+unchanged by this reference-only metadata adapter.
 
 ## 5. Inspect your own RGB, points and detections
 

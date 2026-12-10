@@ -8,7 +8,12 @@ on 2026-12-10 after correcting the workstation clock. See [the port record](MRP_
 
 The compact machine-readable summary is
 [`framework_verification.json`](../results/framework_verification.json).
-The current candidate passed **361 CPU tests**. The
+The current candidate passed **381 CPU tests**. The
+[private-delivery qualification](../results/private_delivery_verification.json)
+records full selected-input integrity, restored-data/model execution, empty
+annotation handling and a fix preserving original source IDs in inference
+JSON. Data and weights remain private candidates, not public downloads.
+The preceding 361-test
 [host-decoder follow-up](../results/live_decoder_followup.json) records scalar/vector
 parity, lower PointCloud2 conversion cost and a real parked validator lifecycle.
 It also retains the negative fixed-duration result: 31/33 results expired under
@@ -53,6 +58,9 @@ morai-rp validate --config configs/validation/replay.json \
 
 | Check | Evidence and boundary |
 | --- | --- |
+| Historical selected-input audit | 30,750 scenes, 123,000 JPEGs and 215,250 selected sensor/GT files checked against source hashes; finite unit-intensity XYZI and retained box/native-corner consistency passed. No train/val layout-ID or exact sensor-group overlap was found. This is not full visual annotation certification or cross-domain independence. |
+| Restored data/model and source identity | New recipe-built image, 58 matching runtime/frozen-source hashes; only restored candidates mounted. All 46 source IDs preserved through inference, empty annotations loaded/inferred, one actual-data random-start training iteration/validation/save and two persistent requests passed. No new AP, convergence or autonomous-drive result. |
+| Requested bundle verifier | CPU malformed-path/link/checksum/duplicate/missing-file cases plus full private shard/member checksum verification. It never extracts or executes a checkpoint. These are integrity checks, not authorship/redistribution approval. |
 | Host PointCloud2 decoder follow-up | Optional NumPy vectorization with dependency-free fallback and synthetic byte/error parity tests. Observed conversion median changed from 135 ms to about 30 ms in parked live checks; these are not isolated speed benchmarks. The 35 s candidate run delivered only 2/33 requests under 0.5 s, so stable live output remains unqualified. |
 | Actual parked validator lifecycle | Native scenario load, expected-pose match, 42 fresh telemetry samples, expected `NO_DEPARTURE`, owned cleanup and verified Park. No user stack or controller was started; this is not a driving-success result. |
 | Independent public-source GPU image | Pinned public base, uncached project builds, new MMCV/BEVFusion operations; synthetic training/validation/save, strict E12 inference on three new MRP captures and two stdio requests passed execution checks. No retained ops were mounted. Small numerical differences prevent a bitwise-parity claim. |

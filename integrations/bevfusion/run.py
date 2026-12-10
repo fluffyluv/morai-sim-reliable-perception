@@ -8,7 +8,7 @@ from pathlib import Path
 import sys
 
 ROOT = Path(__file__).resolve().parent
-sys.path[:0] = [str(ROOT / 'source'), os.environ.get('MMD3D_ROOT', str(ROOT / 'upstream'))]
+sys.path[:0] = [str(ROOT), str(ROOT / 'source'), os.environ.get('MMD3D_ROOT', str(ROOT / 'upstream'))]
 
 
 def parser():
@@ -117,6 +117,11 @@ def predictions(model, cfg, args):
             yield model.test_step(batch)[0]
 
 
+def source_sample_id(metadata):
+    """Use the source ID without changing the engine's numeric evaluation ID."""
+    return str(metadata.get('source_sample_idx',metadata.get('sample_idx','unknown')))
+
+
 def detection_row(sample, args):
     import torch
     pred = sample.pred_instances_3d
@@ -137,7 +142,7 @@ def detection_row(sample, args):
     keep = keep[torch.argsort(scores[keep], descending=True)]
     gravity = torch.cat((boxes.gravity_center, boxes.tensor[:, 3:7]), dim=1)
     return dict(
-        sample_idx=str(sample.metainfo.get('sample_idx', 'unknown')),
+        sample_idx=source_sample_id(sample.metainfo),
         frame='lidar', box_origin='geometric_center',
         box_order=['cx', 'cy', 'cz', 'length', 'width', 'height', 'yaw_rad'],
         boxes=gravity[keep].detach().cpu().tolist(),

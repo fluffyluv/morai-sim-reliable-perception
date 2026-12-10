@@ -10,7 +10,7 @@ _base_ = [
 ]
 custom_imports = dict(
     imports=['projects.BEVFusion.bevfusion',
-             'perception.detection3d.bevfusion.plugin'],
+             'perception.detection3d.bevfusion.plugin', 'reference_dataset'],
     allow_failed_imports=False)
 classes = ('vehicle', 'pedestrian', 'obstacle')
 class_names = classes
@@ -61,7 +61,7 @@ pack_meta = [
     'ori_lidar2img', 'img_aug_matrix', 'lidar_aug_matrix', 'box_type_3d',
     'sample_idx', 'lidar_path', 'img_path', 'num_pts_feats', 'num_views',
     'transformation_3d_flow', 'pcd_rotation', 'pcd_scale_factor', 'pcd_trans',
-    'scene_id', 'timestamp']
+    'scene_id', 'timestamp', 'source_sample_idx']
 train_pipeline = [
     dict(type='BEVLoadMultiViewImageFromFiles', to_float32=False,
          color_type='color', num_views=4),
@@ -93,7 +93,7 @@ test_pipeline = [
 train_dataloader = dict(
     batch_size=4, num_workers=4, persistent_workers=True,
     sampler=dict(type='DefaultSampler', shuffle=True),
-    dataset=dict(_delete_=True, type='MoraiBase5PedestrianDataset',
+    dataset=dict(_delete_=True, type='MoraiReferenceDataset',
                  data_root='/data', ann_file='infos/train.json',
                  data_prefix=data_prefix, pipeline=train_pipeline,
                  metainfo=metainfo, modality=input_modality,
@@ -101,7 +101,7 @@ train_dataloader = dict(
 val_dataloader = dict(
     batch_size=1, num_workers=2, persistent_workers=True, drop_last=False,
     sampler=dict(type='DefaultSampler', shuffle=False),
-    dataset=dict(_delete_=True, type='MoraiBase5PedestrianDataset',
+    dataset=dict(_delete_=True, type='MoraiReferenceDataset',
                  data_root='/data', ann_file='infos/val.json',
                  data_prefix=data_prefix, pipeline=test_pipeline,
                  metainfo=metainfo, modality=input_modality,
@@ -110,7 +110,7 @@ val_dataloader = dict(
 test_dataloader = dict(
     batch_size=1, num_workers=2, persistent_workers=True, drop_last=False,
     sampler=dict(type='DefaultSampler', shuffle=False),
-    dataset=dict(_delete_=True, type='MoraiBase5PedestrianDataset',
+    dataset=dict(_delete_=True, type='MoraiReferenceDataset',
                  data_root='/data', ann_file='infos/val.json',
                  data_prefix=data_prefix, pipeline=test_pipeline,
                  metainfo=metainfo, modality=input_modality,
