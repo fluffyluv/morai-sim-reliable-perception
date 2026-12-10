@@ -8,7 +8,12 @@ on 2026-12-10 after correcting the workstation clock. See [the port record](MRP_
 
 The compact machine-readable summary is
 [`framework_verification.json`](../results/framework_verification.json).
-The current candidate passed **349 CPU tests**. Its independent GPU-image build,
+The current candidate passed **361 CPU tests**. The
+[host-decoder follow-up](../results/live_decoder_followup.json) records scalar/vector
+parity, lower PointCloud2 conversion cost and a real parked validator lifecycle.
+It also retains the negative fixed-duration result: 31/33 results expired under
+the unchanged 0.5 s policy. A short three-packet check is not steady delivery.
+The preceding 349-test revision's independent GPU-image build,
 new parked MRP capture, initial-reconnect recovery and live freshness failures
 are recorded in [`release_qualification.json`](../results/release_qualification.json).
 That image was built on the same workstation, not a second physical machine.
@@ -48,6 +53,8 @@ morai-rp validate --config configs/validation/replay.json \
 
 | Check | Evidence and boundary |
 | --- | --- |
+| Host PointCloud2 decoder follow-up | Optional NumPy vectorization with dependency-free fallback and synthetic byte/error parity tests. Observed conversion median changed from 135 ms to about 30 ms in parked live checks; these are not isolated speed benchmarks. The 35 s candidate run delivered only 2/33 requests under 0.5 s, so stable live output remains unqualified. |
+| Actual parked validator lifecycle | Native scenario load, expected-pose match, 42 fresh telemetry samples, expected `NO_DEPARTURE`, owned cleanup and verified Park. No user stack or controller was started; this is not a driving-success result. |
 | Independent public-source GPU image | Pinned public base, uncached project builds, new MMCV/BEVFusion operations; synthetic training/validation/save, strict E12 inference on three new MRP captures and two stdio requests passed execution checks. No retained ops were mounted. Small numerical differences prevent a bitwise-parity claim. |
 | MRP network recovery and repeat loads | After reconnecting both Ego network panels, two six-load runs and a three-scene native campaign completed without per-scene manual reconnects. Restarting the bridge did not automatically reconnect MRP during the observed window; its Connected label was stale. Vendor root cause is not established. |
 | New-image live freshness | The unchanged 0.5 s output-age policy published zero frames in this session. A separately labelled 1.0 s parked transport diagnostic delivered three independently validated packets. This is not a latency improvement or control qualification. |

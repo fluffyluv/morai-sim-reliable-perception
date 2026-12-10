@@ -1,0 +1,199 @@
+{
+  "schema_version": 1,
+  "measured_date": "2026-12-11",
+  "timezone": "Asia/Seoul",
+  "scope": "Host PointCloud2 conversion and parked MRP lifecycle follow-up, not autonomous driving",
+  "base_revision": "69d2165a198bfd53f94b16ec016cb37acd9f010b",
+  "baseline_decoder_sha256": "91752f6114a75bc02156fe3d92f2c22339fd902f3a6de2418967465a61cad0dd",
+  "candidate_decoder_sha256": "5830a7b60c9ea0049b135d61e184a6b7c3ba82de109ecf7ca60b1574bb9bc479",
+  "cpu_tests": 361,
+  "environment": {
+    "gpu": "RTX 5060 Ti 16 GB",
+    "simulator": "MRP 26.R1.H3",
+    "image_id": "sha256:e85c9514c0a94118c62eb47770547bea1185739ae1bdc8f7d6f7ace814533790",
+    "checkpoint_sha256": "f3ade1bf17375c061ea6c0284d636cfc647c98b745f4534cb365499e1394dba8",
+    "calibration_sha256": "6b8e3233c7ad7ef8b5b1daf2e288c286536e2aa3b8c16fc4b8f9a86fed0d1de0",
+    "image_rebuilt_for_host_decoder_change": false,
+    "sensor_profile_changed": false,
+    "output_max_receipt_age_s": 0.5,
+    "optimization_flags": [
+      "--parallel-camera",
+      "--head-sdpa",
+      "--head-cache"
+    ],
+    "ego_filter_enabled": false
+  },
+  "runs": {
+    "live_stages_baseline": {
+      "duration_after_model_ready_s": 35.72068532499998,
+      "stop_policy": "35 s or 3 publications",
+      "runner_status": "complete",
+      "counts": {
+        "submitted_frames": 15,
+        "published_frames": 0,
+        "dropped_frames": 15,
+        "ego_points_removed": 0,
+        "ego_boxes_removed": 0
+      },
+      "independently_received_packets": 0,
+      "independent_validation_errors": [],
+      "legacy_fixture_three_packet_assertion": false,
+      "published_input_receipt_ages_s": [],
+      "stage_timings": {
+        "push_camera": {
+          "samples": 338,
+          "median_s": 0.008030671499909658,
+          "maximum_s": 0.4195237449994238
+        },
+        "push_lidar": {
+          "samples": 113,
+          "median_s": 0.1350011779995839,
+          "maximum_s": 0.26920446099939
+        },
+        "wait_bundle": {
+          "samples": 117,
+          "median_s": 0.22440916600044147,
+          "maximum_s": 0.5857091070001843
+        },
+        "worker_request": {
+          "samples": 15,
+          "median_s": 0.24404043699996691,
+          "maximum_s": 1.8566007099998387
+        }
+      },
+      "owned_container_remaining": false,
+      "temporary_bundle_children_remaining": 0
+    },
+    "live_stages_vectorized": {
+      "duration_after_model_ready_s": 9.273883017000117,
+      "stop_policy": "35 s or 3 publications",
+      "runner_status": "complete",
+      "counts": {
+        "submitted_frames": 10,
+        "published_frames": 3,
+        "dropped_frames": 7,
+        "ego_points_removed": 0,
+        "ego_boxes_removed": 0
+      },
+      "independently_received_packets": 3,
+      "independent_validation_errors": [],
+      "legacy_fixture_three_packet_assertion": true,
+      "published_input_receipt_ages_s": [
+        0.4718881720000354,
+        0.4664322219996393,
+        0.3730663360001927
+      ],
+      "stage_timings": {
+        "push_camera": {
+          "samples": 90,
+          "median_s": 0.0060438714999691,
+          "maximum_s": 0.5520799370005989
+        },
+        "push_lidar": {
+          "samples": 29,
+          "median_s": 0.029670302000340598,
+          "maximum_s": 0.08772935700017115
+        },
+        "wait_bundle": {
+          "samples": 19,
+          "median_s": 0.20083453900042514,
+          "maximum_s": 0.6422297799999797
+        },
+        "worker_request": {
+          "samples": 10,
+          "median_s": 0.23863409449995743,
+          "maximum_s": 1.7034871440000643
+        }
+      },
+      "owned_container_remaining": false,
+      "temporary_bundle_children_remaining": 0
+    },
+    "live_stages_vectorized_fixed": {
+      "duration_after_model_ready_s": 35.5087977459998,
+      "stop_policy": "35 s fixed duration",
+      "runner_status": "complete",
+      "counts": {
+        "submitted_frames": 33,
+        "published_frames": 2,
+        "dropped_frames": 31,
+        "ego_points_removed": 0,
+        "ego_boxes_removed": 0
+      },
+      "independently_received_packets": 2,
+      "independent_validation_errors": [],
+      "legacy_fixture_three_packet_assertion": false,
+      "published_input_receipt_ages_s": [
+        0.4887802989996999,
+        0.4916539060004652
+      ],
+      "stage_timings": {
+        "push_camera": {
+          "samples": 440,
+          "median_s": 0.00467799499983812,
+          "maximum_s": 0.9188350989998071
+        },
+        "wait_bundle": {
+          "samples": 100,
+          "median_s": 0.2032036949999565,
+          "maximum_s": 0.9191291560000536
+        },
+        "push_lidar": {
+          "samples": 129,
+          "median_s": 0.03032258399980492,
+          "maximum_s": 0.12555812099981267
+        },
+        "worker_request": {
+          "samples": 33,
+          "median_s": 0.24671970500003226,
+          "maximum_s": 3.6489036680004574
+        }
+      },
+      "owned_container_remaining": false,
+      "temporary_bundle_children_remaining": 0
+    }
+  },
+  "scalar_vector_checks": {
+    "byte_equal": true,
+    "cases": "Synthetic little/big endian, reordered/mixed fields, organized row/point padding, nonfinite discard, signed zero; matching invalid intensity/float32 overflow rejection",
+    "no_numpy_fallback": "Direct test and fresh noneditable core wheel without NumPy"
+  },
+  "parked_validator": {
+    "passed": true,
+    "expected_verdict": "NO_DEPARTURE",
+    "actual_verdict": "NO_DEPARTURE",
+    "scenario_pose_check": "MATCHED",
+    "sample_count": 42,
+    "max_speed_mps": 5.481570613824443e-05,
+    "collision_observation_mode": "event",
+    "cleanup_status": "VERIFIED",
+    "final_park_verified": true,
+    "controller_started": false
+  },
+  "fresh_core_wheel": {
+    "passed": true,
+    "core_python_files_equal": 30,
+    "wheel_bytes": 98547,
+    "wheel_sha256": "8f318d873beaac3c60cb8f202e3018069fc95c84eb4815abceeb9febfbbf2640",
+    "noneditable": true,
+    "outside_checkout": true,
+    "pythonpath_unset": true,
+    "optional_ros_ml_export_packages_absent": true,
+    "scalar_cloud_without_numpy": "passed",
+    "pip_check": "passed",
+    "replay_verdicts": [
+      "SUCCESS",
+      "COLLISION",
+      "STANDSTILL",
+      "INCOMPLETE_REPLAY"
+    ],
+    "notices": "checked separately with check_distributions.py"
+  },
+  "remaining_limits": [
+    "The fixed-duration candidate run still expired 31/33 results; stable delivery under 0.5 s is not established.",
+    "Stage durations are local observations, not isolated randomized speed benchmarks or physical acquisition latency.",
+    "Different live sensor samples and simulator/host scheduling vary between runs; only synthetic parity uses identical bytes.",
+    "No Ego footprint or tracker/planner/controller qualification; no autonomous drive.",
+    "Parked NO_DEPARTURE is an expected lifecycle test result, not successful driving.",
+    "Same workstation only; vendor reconnect root cause remains unresolved."
+  ]
+}

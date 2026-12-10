@@ -114,6 +114,12 @@ container name and stop it if still present. Do not use a global container
 kill/prune command. The newest [qualification](../results/release_qualification.json)
 includes failed 0.5 s live-expiry checks: image construction and successful
 inference do not establish that this host meets the example's timing budget.
+The subsequent [host-decoder check](../results/live_decoder_followup.json)
+reduced observed PointCloud2 conversion cost using NumPy from the export extra;
+the scalar fallback remains available without NumPy. The GPU image and expiry
+policy did not change. Three packets passed in a short check, but a fixed
+35 s repeat delivered only 2/33 requests and expired the rest. Do not treat
+occasional fresh output as a sustained-rate or control qualification.
 
 Then check the configuration:
 

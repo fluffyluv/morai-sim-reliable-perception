@@ -164,7 +164,9 @@ def decode_pointcloud2(message, *, max_bytes, max_points, intensity_scale):
 Nonfinite points are explicitly discarded, never replaced by origin points.
 Intensity must already match the declared scale; normalization remains the
 model adapter's responsibility. Extra fields are structurally checked/ignored.
-Returns (immutable_bytes, counts), without NumPy or ROS imports.
+Returns (immutable_bytes, counts). NumPy is used lazily when the export extra
+is installed; the dependency-free fallback retains the same decoding policy.
+Neither path imports ROS.
 """
     if not isinstance(message, dict) or intensity_scale not in ('unit', 'ros255'):
         raise ValueError('PointCloud2 needs explicit unit or ros255 intensity')
@@ -209,6 +211,58 @@ Returns (immutable_bytes, counts), without NumPy or ROS imports.
     if len(data) != row_step * height:
         raise ValueError('PointCloud2 data length differs from row_step * height')
     prefix = '>' if message['is_bigendian'] else '<'
+    try:
+        import numpy as np
+    except ModuleNotFoundError as error:
+        if error.name != 'numpy':
+            raise
+        np = None
+    if np is not None:
+        output, invalid = _decode_xyzi_numpy(data, width, height, step, row_step,
+                                             selected, prefix, intensity_scale, np)
+    else:
+        output, invalid = _decode_xyzi_struct(data, width, height, step, row_step,
+                                              selected, prefix, intensity_scale)
+    return output, {'input_points': count, 'finite_points': count - invalid,
+                    'discarded_nonfinite': invalid}
+
+
+def _decode_xyzi_numpy(data, width, height, step, row_step, selected, prefix,
+                       intensity_scale, np):
+    """Vectorized equivalent of the scalar decoder, after common validation."""
+    formats = {1: 'i1', 2: 'u1', 3: 'i2', 4: 'u2', 5: 'i4', 6: 'u4',
+               7: 'f4', 8: 'f8'}
+    names = ('x', 'y', 'z', 'intensity')
+    dtype = np.dtype(dict(names=names,
+        formats=[prefix + formats[kind] for _, kind, _ in selected],
+        offsets=[offset for offset, _, _ in selected], itemsize=step))
+    cloud = np.ndarray((height, width), dtype=dtype, buffer=data,
+                       strides=(row_step, step))
+    columns = [cloud[name].reshape(-1) for name in names]
+    finite = np.isfinite(columns[0])
+    for column in columns[1:]:
+        finite &= np.isfinite(column)
+    valid_count = int(np.count_nonzero(finite))
+    if not valid_count:
+        raise ValueError('PointCloud2 has no finite points for inference')
+    maximum = 1.0 if intensity_scale == 'unit' else 255.0
+    intensity = columns[3][finite]
+    if np.any((intensity < 0) | (intensity > maximum)):
+        raise ValueError('PointCloud2 intensity disagrees with declared scale')
+    output = np.empty((valid_count, 4), dtype='<f4')
+    with np.errstate(over='ignore', invalid='ignore'):
+        for index, column in enumerate(columns):
+            output[:, index] = column[finite]
+    # A finite float64 input can overflow only during float32 conversion. Do
+    # not publish origin/Inf replacements or silently discard such points.
+    if not np.isfinite(output).all():
+        raise ValueError('PointCloud2 coordinate exceeds float32 range')
+    return output.tobytes(), width * height - valid_count
+
+
+def _decode_xyzi_struct(data, width, height, step, row_step, selected, prefix,
+                        intensity_scale):
+    """Dependency-free reference path used when NumPy is unavailable."""
     decoders = [(offset, struct.Struct(prefix + _FIELD_TYPES[dtype][0]))
                 for offset, dtype, _ in selected]
     output, invalid = bytearray(), 0
@@ -229,8 +283,7 @@ Returns (immutable_bytes, counts), without NumPy or ROS imports.
                 raise ValueError('PointCloud2 coordinate exceeds float32 range') from error
     if not output:
         raise ValueError('PointCloud2 has no finite points for inference')
-    return bytes(output), {'input_points': count, 'finite_points': count - invalid,
-                           'discarded_nonfinite': invalid}
+    return bytes(output), invalid
 
 
 def _header(message, expected_frame):

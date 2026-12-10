@@ -98,6 +98,10 @@ covers a public-source GPU build and its execution checks. It does not establish
 the paper's AP, driving success, or compatibility with a second physical machine.
 Remaining reference work is tracked openly: [user-stack and sensor qualification](https://github.com/fluffyluv/morai-sim-reliable-perception/issues/3)
 and [independent-machine GPU qualification](https://github.com/fluffyluv/morai-sim-reliable-perception/issues/4).
+The [latest host-decoder follow-up](results/live_decoder_followup.json) includes
+361 CPU tests and an actual parked validator load/verdict/Park check. Input
+conversion is faster, but sustained live delivery within the unchanged 0.5 s
+example limit is still not established. See [testing scope](docs/TESTING.md).
 
 ## Development workflow
 
