@@ -201,8 +201,19 @@ def render(data_root, detections, output, split='val', frame_index=0, show_gt=Fa
         tile = camera_tile(root, key, camera, predictions, gt, show_gt)
         canvas.paste(tile, ((index % 2) * 480, 52 + (index // 2) * 360))
     canvas.paste(bev_tile(root, frame, predictions, gt, show_gt, bev_range), (960, 52))
-    draw.text((16, 785), 'Blue: predictions | ' + ('Orange: derived upright GT | ' if show_gt else '') +
-              'Gray: LiDAR | Green: Ego', fill='#d4dbe4', font=font(16))
+    # Solid swatches remain visible when GT/prediction geometry coincides and
+    # when a minimal environment falls back to Pillow's bundled bitmap font.
+    legend = [('Predictions', PRED_COLOR)]
+    if show_gt:
+        legend.append(('Derived upright GT', GT_COLOR))
+    legend.extend([('LiDAR', POINT_COLOR), ('Ego', '#51cf66')])
+    x = 16
+    legend_font = font(16)
+    for label, color in legend:
+        draw.rectangle((x, 787, x + 12, 799), fill=color)
+        draw.text((x + 19, 785), label, fill='#d4dbe4', font=legend_font)
+        bounds = draw.textbbox((0, 0), label, font=legend_font)
+        x += 42 + bounds[2] - bounds[0]
     draw.text((16, 809), 'Qualitative only. No occlusion test. Camera boxes require every corner in front of the near plane.',
               fill='#aab4c1', font=font(14))
     output.parent.mkdir(parents=True, exist_ok=True)

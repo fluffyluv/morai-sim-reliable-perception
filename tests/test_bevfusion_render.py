@@ -5,10 +5,11 @@ from pathlib import Path
 import struct
 import tempfile
 import unittest
+from unittest.mock import patch
 
 try:
     import numpy as np
-    from PIL import Image
+    from PIL import Image, ImageFont
 except ImportError:
     np = Image = None
 
@@ -90,6 +91,17 @@ class RenderTests(unittest.TestCase):
             detections.write_text(json.dumps(row) + '\n')
             with self.assertRaises(ValueError):
                 self.renderer.load_frame(root, detections)
+
+    def test_legend_colors_do_not_require_system_fonts(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            detections, _ = self.fixture(root)
+            output = root / 'no-system-fonts.png'
+            with patch.object(self.renderer, 'font', return_value=ImageFont.load_default()):
+                self.renderer.render(root, detections, output, show_gt=True)
+            with Image.open(output) as view:
+                self.assertEqual(view.getpixel((17, 788)), (34, 139, 230))
+                self.assertIn((245, 159, 0), set(view.crop((0, 785, 1000, 803)).getdata()))
 
     def test_dataset_relative_file_boundary(self):
         with tempfile.TemporaryDirectory() as temp:
