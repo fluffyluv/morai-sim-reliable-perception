@@ -68,6 +68,10 @@ Use only a dedicated ROS master and bridge port with no MORAI connected. Source
 the matching MRP `morai_msgs` workspace, install `.[simulator,export]` into a
 Python environment that can import `rospy`, then run:
 
+For an isolated Python 3.8 venv on a sourced Noetic host, the fixture also
+needs `python -m pip install 'PyYAML>=6,<7' 'rospkg>=1.5,<2'`. These are optional
+ROS-fixture dependencies, not requirements of the normal non-ROS core client.
+
 ```bash
 # Terminal 1, isolated master
 ROS_MASTER_URI=http://127.0.0.1:11341 roscore -p 11341
@@ -83,3 +87,9 @@ The output directory must be new. The fixture publishes synthetic Ego/Object/
 Collision messages, acknowledges the Park service and writes synthetic sensor
 files. Its report is software-transport evidence, never simulator or model
 accuracy evidence. Do not run this fixture on a live simulator's ROS master.
+
+The package was also built into an sdist and wheel, then the wheel was installed
+in an isolated venv and exercised from outside the repository. The core CLI and
+real-ROS synthetic capture/export path passed without relying on the original
+competition repository's Python imports. The wheel contains the Python core;
+configs, integration source and documentation are used from the Git checkout.

@@ -186,6 +186,13 @@ Observed collision IDs stop capture, but an absent/stale collision stream is
 not proof of a collision-free scene. Review the small live pilot in MRP before
 launching a larger collection, especially after adding randomization.
 
+Ego pose and actor-ID checks are not a complete simulator load acknowledgement.
+Two layouts can share the same Ego pose and actor IDs but differ in object
+positions. The saved `loaded_state`, post-capture state, native files and input
+hashes support inspection; the tool does not certify that every requested actor
+pose or weather setting was applied. Review newly randomized layouts visually
+before accepting them as diverse training data.
+
 ## 5. Export without changing native GT
 
 First derive the actual camera/LiDAR calibration from the **same Sensor JSON

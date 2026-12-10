@@ -23,6 +23,8 @@ SHA256 and model source pins are in the
 [BEVFusion source lock](../integrations/bevfusion/source-lock.json). A requested
 checkpoint can be used with the [offline inference guide](BEVFUSION.md);
 compatibility with the user's sensor geometry still requires checking.
+The [reference checkpoint card](REFERENCE_MODEL.md) summarizes intended use,
+input assumptions, identity and known limitations.
 
 ## Storage and planned delivery
 

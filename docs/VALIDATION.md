@@ -134,6 +134,12 @@ groups. A `load` command can replace the
 backend's native scenario-load call when an installation needs a different
 loading interface. Empty stages execute nothing.
 
+Your controller/start integration must also select MRP's intended control mode
+and driving gear at the appropriate time. The generic runner does **not**
+automatically select autonomous mode or shift into D just because `--allow-motion`
+was passed. Without a driving source it reports `NO_DEPARTURE`. Native dataset
+capture is different: it keeps Ego parked and never needs D.
+
 Available argument substitutions are `{case_id}`, `{case_dir}`,
 `{scenario_file}`, `{scenario_name}`, `{goal_x}`, and `{goal_y}`. Set working
 paths relative to your copied configuration, or use explicit paths on your
