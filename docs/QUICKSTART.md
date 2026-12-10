@@ -167,10 +167,12 @@ Inspecting the first training scene is not independent performance evaluation.
 After offline input inspection, [the persistent stdio adapter](BEVFUSION.md#7-persistent-single-frame-stdio-adapter)
 lets your bridge keep the model loaded while sending explicit frame bundles.
 Its response uses [the detection packet contract](PERCEPTION_INTERFACE.md).
-Your bridge must supply synchronization/time provenance and adapt the packets
-to your tracker/planner's messages; this is not an automatically started ROS
-perception node. Connect that stack to the validator only after a supervised
-low-speed integration check.
+For ROS1 streams, [the online adapter](ONLINE_INTEGRATION.md) supplies
+latest-only bundling and JSON publication. You declare actual topics/frames,
+calibration, intensity scale and header-clock provenance; it does not discover
+or certify them. Your bridge still adapts packets to your tracker/planner's
+messages. Connect that stack to the validator only after a supervised low-speed
+integration check.
 
 ## Connect your driving stack
 
@@ -190,7 +192,8 @@ For an explicit topic/frame/readiness contract, start instead from
 `configs/validation/external_stack.example.json` and follow
 [the external-stack interface](STACK_INTERFACE.md). It adds a read-only
 pre-start observer and per-case readiness evidence; it does not provide a
-planner, online detector bridge or safe-route proof.
+planner or safe-route proof. The sensor/model JSON adapter is a separate
+optional process, not automatically launched by that observer.
 
 ```bash
 morai-rp validate --config local/validation.json --output work/live-validation \

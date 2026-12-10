@@ -2,13 +2,14 @@
 
 The framework does not require its own planner or controller. It loads a scene,
 starts the processes you name, waits for preparation, observes driving outcomes
-and saves evidence. Your stack supplies live sensor reception, localization,
-online perception, planning, route requests and control. The optional BEVFusion
+and saves evidence. Your stack supplies localization, tracking/prediction,
+planning, route requests and control. The optional BEVFusion
 reference provides training, offline inference and a
 [model-once stdio adapter](BEVFUSION.md#7-persistent-single-frame-stdio-adapter).
-Your bridge supplies the synchronized frame bundles and converts its packet
-responses into your stack's messages. A live ROS node, tracker and planner are
-not hidden bundled capabilities.
+Use the [online ROS1 adapter](ONLINE_INTEGRATION.md) for four-camera/LiDAR
+bundling and detection/status JSON publication, or supply your own transport.
+Your bridge still converts detector packets into your stack's actual messages.
+A tracker and planner are not hidden bundled capabilities.
 
 The versioned contract is **`morai-rp.external-stack/v1`**. It makes the boundary
 inspectable without adopting the original competition repository. It is not a
@@ -18,7 +19,7 @@ write adapters only where the adjacent modules require them.
 For detector adapters that need a transport-neutral interchange format, see
 [the separate 3D detection contract](PERCEPTION_INTERFACE.md). Its frame, box
 origin and acquisition-time declarations make conversion explicit; it is not
-an online ROS bridge or an automatic conversion into your planner's messages.
+an automatic conversion into your planner's messages.
 
 Keep raw detections out of the planner until your adapter has qualified sensor
 bundling, acquisition clocks, frame transforms, stale-data handling and
@@ -165,5 +166,5 @@ Start with one reviewed, clear, low-speed scene and an operator ready to stop.
 For stack-specific mismatches use the [integration handoff guide](INTEGRATION_HELP.md)
 or a minimal issue, not a silent change to the verdict rules.
 
-Open integration work: [live sensor/time/frame and Ego handling](https://github.com/fluffyluv/morai-sim-reliable-perception/issues/3)
+Open integration work: [user-stack qualification and setup-specific Ego handling](https://github.com/fluffyluv/morai-sim-reliable-perception/issues/3)
 and [clean GPU image qualification](https://github.com/fluffyluv/morai-sim-reliable-perception/issues/4).

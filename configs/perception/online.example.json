@@ -1,0 +1,15 @@
+{
+  "online_policy": {
+    "max_receipt_age_s": 0.5,
+    "max_acquisition_age_s": null,
+    "ego_filter": {
+      "enabled": false,
+      "frame_id": "lidar",
+      "bounds_m": null,
+      "calibration_sha256": null,
+      "source": null,
+      "reviewed_for_sensor_setup": false,
+      "detection_policy": "center_inside"
+    }
+  }
+}

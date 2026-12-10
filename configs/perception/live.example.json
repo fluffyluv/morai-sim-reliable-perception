@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "rosbridge": {"host": "127.0.0.1", "port": 9090, "timeout_s": 10.0},
+  "calibration_file": "calibration.json",
+  "sensors_file": "sensors.json",
+  "worker": {
+    "command": [
+      "python3", "/ABSOLUTE/PATH/TO/checkout/integrations/bevfusion/serve.py",
+      "--data-root", "{bundle_root}", "--calibration", "{calibration}",
+      "--frame-id", "{frame_id}", "--checkpoint", "/ABSOLUTE/PATH/TO/your_checkpoint.pth", "--amp"
+    ],
+    "bundle_root": "live_bundles",
+    "startup_timeout_s": 300.0,
+    "request_timeout_s": 120.0
+  },
+  "output": {
+    "topic": "/morai_reliable/detections_json",
+    "status_topic": "/morai_reliable/perception_status",
+    "frame_id": "lidar",
+    "max_receipt_age_s": 0.5,
+    "no_bundle_timeout_s": 10.0
+  },
+  "online_policy": {
+    "ego_filter": {
+      "enabled": false,
+      "frame_id": "lidar",
+      "bounds_m": null,
+      "calibration_sha256": null,
+      "source": null,
+      "reviewed_for_sensor_setup": false,
+      "detection_policy": "center_inside"
+    }
+  }
+}

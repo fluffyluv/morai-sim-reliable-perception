@@ -9,9 +9,11 @@ reference detector or inspect its detections on your captured scenes.
 The integration provides a source-built environment, four-camera/LiDAR input
 conversion, training, center-distance evaluation, offline detection export,
 and a [persistent stdio adapter](#7-persistent-single-frame-stdio-adapter).
-It is **not** a bundled Autoware stack or a ROS detector/control bridge.
-Sensor synchronization and connecting model outputs to your online stack remain
-the application's responsibility.
+It is **not** a bundled Autoware stack or a controller. The optional
+[online adapter](ONLINE_INTEGRATION.md) receives ROS1 camera/LiDAR streams and
+publishes detection JSON with explicit skew/expiry/epoch policies. Actual
+sensor-clock qualification, calibration and conversion into your tracker or
+planner remain the application's responsibility.
 
 ## What is preserved, and what is new
 

@@ -8,9 +8,12 @@ on 2026-12-10 after correcting the workstation clock. See [the port record](MRP_
 
 The compact machine-readable summary is
 [`framework_verification.json`](../results/framework_verification.json).
-The current interface extension passed **195 CPU tests** and a clean core-wheel
-installation outside the checkout. Its source hashes, two-request GPU worker
+The current online extension passed **339 CPU tests** and a clean core-wheel
+installation outside the checkout. Its source hashes, parked ROS sensor/model
 check and remaining issues are in
+[`online_verification.json`](../results/online_verification.json).
+The earlier 195-test interface-only revision and its two-request offline GPU
+worker check remain recorded separately in
 [`interface_verification.json`](../results/interface_verification.json).
 
 ## Reproduce the CPU checks
@@ -55,6 +58,8 @@ morai-rp validate --config configs/validation/replay.json \
 | New native geometry | 136 matching native LiDAR/camera corners across the three scenes: maximum optical discrepancy 2.28 mm and screen discrepancy 0.317 px. This checks the inspected sensor/profile coordinates, not detector accuracy. |
 | New capture to GPU | All three native frames exported, calibrated, converted and processed with the reference checkpoint. A qualitative four-camera/BEV rendering was inspected. No AP or cross-build performance claim. |
 | Persistent detector worker | One loaded model processed two offline requests with the detection-packet contract; boxes, classes and scores exactly matched the offline reference for those inputs. Public locked Python source was used, but two matching compiled operation binaries came from the retained development image. Acquisition metadata was explicitly synthetic, not a latency measurement. |
+| Live ROS sensor bundles | Parked MRP, four JPEG cameras plus PointCloud2: ten bundles at a diagnostic 5 Hz profile, observed source-header skew 6–77 ms within the configured 80 ms limit. Header provenance was retained; exposure timing was not independently established. |
+| Live model to JSON topic | One model, four requests, three published frames independently received and packet-validated. One cold-start result expired and was not published. The three local receipt-to-publication ages were 443–488 ms, not a source-acquisition latency benchmark. Ego filtering was OFF and an Ego proposal remained, so this is not planner-ready/control qualification. |
 
 The detailed native-data report is
 [`mrp_native_contract_verification.json`](../results/mrp_native_contract_verification.json).
@@ -73,9 +78,10 @@ The GPU environment, input provenance and untested optimization paths are in
 - Review of the user's assets, sensor calibration, point intensity range,
   visibility, ground placement and scene diversity.
 - Multi-epoch training and appropriate validation data for the user's build.
-- Online detector/tracker/planner integration and closed-loop qualification.
-  The public validator can run user-supplied stack commands, but it does not
-  bundle the historical Autoware/controller or a live BEVFusion ROS bridge.
+- User tracker/planner integration and closed-loop qualification. The online
+  adapter publishes detection JSON, not arbitrary planner messages; the
+  validator can run user-supplied stack commands but does not bundle the
+  historical Autoware/controller or certify the user's control inputs.
 
 The collector intentionally starts with a user-saved scenario and network from
 the same MRP build. It will not silently substitute historical MR assets or
@@ -117,12 +123,13 @@ Both distribution formats retain the exact Apache LICENSE, project NOTICE and
 third-party notice files. CI checks the archive contents as well as the source
 tree; this does not license separately excluded data or media.
 
-The latest core-package check installed a wheel built from its sdist into a new
+The current online core-package check installed a wheel built from its sdist into a new
 venv with no ML/ROS dependencies or editable install, ran outside the checkout
-with `PYTHONPATH` unset, and confirmed all 23 core Python files matched the tested
-source. Its replay, mocked external readiness/start/Park lifecycle, `pip check`
-and exact notice checks passed. This is core-package evidence, not a clean
-GPU-image or connected-driving result.
+with `PYTHONPATH` unset, and confirmed all 30 core Python files matched the tested
+source. Imports, the main/prepare-sensors/live CLI help, `pip check` and exact
+notice checks passed without optional ROS/ML libraries installed. The earlier
+interface-only check also exercised replay and mocked readiness/start/Park.
+These are core-package checks, not a clean GPU-image or connected-driving result.
 
 ```bash
 python -m pip install 'build>=1.2,<1.3'

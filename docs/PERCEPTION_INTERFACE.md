@@ -3,8 +3,10 @@
 The optional `morai_reliable.perception` module defines **v1 detection packets**
 for a detector-to-stack adapter without depending on ROS messages or the
 competition tracker. It includes validation, a converter for the included
-BEVFusion output, and JSONL file I/O. It does not implement an inference server,
-tracking, prediction, or a ROS publisher.
+BEVFusion output, and JSONL file I/O. The separate [online runner](ONLINE_INTEGRATION.md)
+and [persistent worker](BEVFUSION.md#7-persistent-single-frame-stdio-adapter)
+provide sensor/model transport and JSON publication. None implements tracking,
+prediction or planner-message conversion.
 
 ## Geometry and fields
 
@@ -116,13 +118,16 @@ captured mixed-object MRP frame produced an Ego-vehicle proposal from the raw
 native point cloud. Your sensor/output adapter must define and test
 calibration-specific ego-footprint handling, along with frame/time conversion
 and stale-data policy, without masking nearby real objects indiscriminately.
-The public reference does not reproduce the historical production wrapper's
-ego-point removal or other downstream postprocessing. Neither a valid packet
-nor a successful GPU call establishes a planner-ready observation.
+The [online policy](ONLINE_INTEGRATION.md#explicit-ego-footprint-policy)
+supports an explicitly reviewed, calibration-bound Ego AABB; it is disabled by
+default and does not reproduce the historical production wrapper automatically.
+Neither a valid packet nor a successful GPU call establishes a planner-ready
+observation.
 
 The packet tests use synthetic observations and offline serialization. A
 [persistent BEVFusion stdio adapter](BEVFUSION.md#7-persistent-single-frame-stdio-adapter)
-also accepts explicit sensor bundles and returns these packets; it is not a ROS
-or tracker publisher. No perception-driven closed-loop result is claimed by
-this interface. See [stack integration](STACK_INTERFACE.md) for process/readiness
-wiring and the separate integration verification boundary.
+also accepts explicit sensor bundles and returns these packets. The online
+runner adds ROS JSON publication, not a tracker. No perception-driven
+closed-loop result is claimed by this interface. See
+[stack integration](STACK_INTERFACE.md) for process/readiness wiring and the
+separate integration verification boundary.

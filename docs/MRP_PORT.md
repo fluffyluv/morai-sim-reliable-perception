@@ -67,6 +67,25 @@ tested. This does not establish detector/planner readiness or sensor latency.
 The compact connected evidence is
 [`mrp_connected_verification.json`](../results/mrp_connected_verification.json).
 
+## Parked online sensor/model check
+
+The online extension was then connected to actual MRP ROS camera and LiDAR
+streams. A diagnostic 5 Hz sensor derivative, bridge restart and sensor
+reconnection cleared the previous transport backlog. Ten four-camera/LiDAR
+bundles had 6–77 ms source-header skew within an 80 ms limit. Changing LiDAR
+period also changed the observed per-message point count from 19,200 to
+57,600; sensor-rate changes are not a purely cosmetic configuration change.
+The original capture profile was preserved.
+
+One persistent model processed four live requests. Three packets were received
+by an independent ROS JSON subscriber; the first cold-start result expired and
+was not published. No gear, route, scenario or control command was sent by this
+adapter. The source headers were retained, but their exposure-time semantics
+were not independently measured. Ego filtering remained OFF and an extra Ego
+proposal remained. Thus the check establishes live sensor/model transport,
+**not planner-ready perception or a new autonomous drive**. The small public
+summary is [online verification](../results/online_verification.json).
+
 ## Before claiming a port works on your installation
 
 1. Confirm same-build messages and fresh telemetry with `doctor --live`.

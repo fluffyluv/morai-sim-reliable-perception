@@ -30,8 +30,11 @@ GPU integration source; clone this repository for that integration.
   supplied by that converter.
 - A pinned, optional BEVFusion reference with training, evaluation and offline
   inference entry points, a model-once single-frame stdio adapter, and
-  dependency/source notices. It does not include a ROS sensor receiver or a
-  detector-to-planner publisher.
+  dependency/source notices.
+- An optional ROS1 four-camera/LiDAR receiver and online detection/status JSON
+  publisher, with latest-only buffers, explicit timestamp provenance, expiry
+  and connection-epoch checks. It does not include detector-to-planner message
+  conversion, tracking or a control policy.
 - An email-based request process for dataset files and trained weights.
 
 No raw dataset, checkpoint, TensorRT engine, bag, simulator binary, map, or full
