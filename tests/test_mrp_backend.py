@@ -80,6 +80,9 @@ def test_scenario_load_defaults_to_full_ego_reload_and_has_no_trial_load_ego_api
     b.load_scenario('synthetic_scene')
     assert requests[-1][1]['load_network_connection_data'] is True
     assert requests[-1][1]['load_ego_vehicle_data'] is True
+    assert requests[-1][1]['file_name'] == 'synthetic_scene.json'
+    b.load_scenario('synthetic_scene.json')
+    assert requests[-1][1]['file_name'] == 'synthetic_scene.json'
     with pytest.raises(TypeError):
         b.load_scenario('synthetic_scene', load_ego=False)
     with pytest.raises(ValueError):

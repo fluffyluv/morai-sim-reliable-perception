@@ -27,6 +27,7 @@ def test_graph_probe_records_missing_subscribers_without_raising():
     assert report['topics']['/ScenarioLoad']['subscriber_observed'] is True
     assert report['topics']['/SaveSensorData']['subscriber_observed'] is False
     assert report['topics']['/ctrl_cmd']['subscriber_observed'] is False
+    assert 'start the bridge first' in report['recovery_hint']
 
 
 def test_optional_diagnostic_unavailability_is_not_a_hard_failure():
@@ -43,3 +44,4 @@ def test_rosapi_failure_is_explicit_diagnostic_not_assumed_connected():
     report = backend.inspect_command_connections()
     assert report['status'] == 'partial'
     assert all(item['subscriber_observed'] is None for item in report['topics'].values())
+    assert 'recovery_hint' not in report  # Unknown is not proof of absence.

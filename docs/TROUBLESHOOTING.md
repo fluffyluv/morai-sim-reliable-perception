@@ -61,6 +61,31 @@ that every connection failure has the same cause.
 fresh Ego alone into a claim that capture is ready or automatically reconnect
 the simulator on your behalf.
 
+**MRP says Connected after the bridge restarted, but commands stopped.** The
+GUI label can be stale. A parked `26.R1.H3` test restarted only the bridge;
+Ego and all three command subscriptions remained absent during the observation
+window. Reconnecting **both** Ego-network panels restored them without another
+file load:
+
+1. Keep Ego in P and stop any controller. Start the intended bridge first.
+2. In MRP Network Settings, select Ego and **Cmd Control**. If shown Connected,
+   Disconnect, then Connect and wait for completion.
+3. Repeat in **Publisher, Subscriber, Service**. Reconnecting just one panel
+   is not proof that the other is usable.
+4. Run `morai-rp doctor --config local/mrp.json --live`; check fresh Ego and
+   `/ScenarioLoad`, `/SaveSensorData`, `/ctrl_cmd` subscriber observations.
+5. If those are still missing, Load your reviewed same-build full ROS network
+   and reconnect both panels. Then test one parked scene and actual file save.
+
+The framework cannot send a ROS reconnect command over an absent ROS connection.
+It does not silently restart the bridge or drive the GUI. Keep that bridge
+running throughout a campaign. This is a tested recovery procedure, not a
+confirmed explanation of MRP's internal reconnect behavior or a guarantee that
+the first reconnect will always suffice. Stem-only and `.json` scenario names
+both worked after a valid reconnect in a filename comparison; filename suffix
+alone was **not** established as the cause. The adapter uses explicit `.json`
+filenames to remove ambiguity, not as a claimed vendor fix.
+
 **Capture worked until ScenarioLoad.** Scenario loading and network teardown/
 reconnection are asynchronous. An earlier implementation requested post-load
 Park before confirming fresh expected pose; both reload and no-reload attempts

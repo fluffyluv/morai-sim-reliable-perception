@@ -56,8 +56,8 @@ source build. It intentionally omits optional Open3D GUI, TensorBoard, PLY and
 segmentation extras that the exercised four-camera detector path does not use;
 this is a focused reference environment, not every MMDetection3D feature.
 
-The retained development image occupies approximately 23.4 GB locally; building
-from source also needs temporary layers, compiler outputs and caches. Reserve
+The newly source-built reference image occupies approximately 18.5 GB locally;
+building from source also needs temporary layers, compiler outputs and caches. Reserve
 at least 50 GB for an isolated build/work environment before adding data and
 training checkpoints. This is a planning allowance, not a measured minimum.
 Do not attempt the build on a nearly full filesystem. Training memory depends
@@ -67,7 +67,7 @@ guarantee. Start with batch size 1 if necessary.
 From the repository root:
 
 ```bash
-docker build --build-arg MAX_JOBS=2 \
+docker build --pull --build-arg MAX_JOBS=2 \
   -f integrations/bevfusion/Dockerfile \
   -t morai-reliable-bevfusion:cu128 .
 ```
@@ -75,9 +75,24 @@ docker build --build-arg MAX_JOBS=2 \
 The Dockerfile downloads only public dependencies. It does not use a private
 team image, fetch model weights, start MORAI or launch training. CUDA architecture
 targets can be overridden with `--build-arg TORCH_CUDA_ARCH_LIST=...`; select
-targets supported by CUDA 12.8 and your actual GPU. The pinned source-build
-recipe is provided, but a complete clean build has not yet been repeated for
-this public extraction. See the verification boundary below.
+targets supported by CUDA 12.8 and your actual GPU. On an RTX 5060 Ti, the
+independently built image was checked with `TORCH_CUDA_ARCH_LIST=12.0+PTX`:
+
+```bash
+docker build --pull --no-cache --build-arg MAX_JOBS=2 \
+  --build-arg TORCH_CUDA_ARCH_LIST=12.0+PTX \
+  -f integrations/bevfusion/Dockerfile \
+  -t morai-reliable-bevfusion:cu128 .
+```
+
+The project dependency/build layers were rebuilt from public sources; the
+pinned public PyTorch base layers were already cached. Build time was about
+13 minutes on that workstation, not a hardware-independent estimate. CUDA
+rotated NMS, one synthetic training step with validation/checkpoint save, and
+strict reference-checkpoint inference were exercised without mounting the
+competition source or retained compiled operations. Other architecture targets,
+a second physical machine, multi-epoch convergence and TensorRT remain separate
+qualification tasks. See [the new build record](../results/release_qualification.json).
 
 ## 2. Supply real sensor calibration
 
@@ -392,6 +407,12 @@ accuracy test, or a driving result. Refer to [tested scope](TESTING.md) for the
 verification record and remaining boundaries.
 
 ## Verification boundary
+
+The paragraphs below describe the earlier retained-environment extraction
+checks. The subsequent [independent-image record](../results/release_qualification.json)
+adds a public-source build, fresh native captures and persistent requests.
+It also records default live-expiry failures and non-bitwise offline/stdio
+differences; neither record establishes driving safety or reproduced AP.
 
 The public extraction was checked with eleven CPU tests, pinned-source fetch and
 patch hashes, real MMDetection3D config resolution, CPU construction of the

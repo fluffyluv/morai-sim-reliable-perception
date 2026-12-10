@@ -238,6 +238,11 @@ class MRPBackend:
             raise ValueError('Scenario load_network must be a boolean')
         if Path(name).name != name or not name or '\\' in name:
             raise ValueError('ScenarioLoad accepts a simulator-installed basename, not a host path')
+        # Use the explicit installed JSON filename for both collector and
+        # validator. This removes basename ambiguity; it is not a substitute
+        # for connecting MRP's separate Publisher/Subscriber interfaces.
+        if not name.lower().endswith('.json'):
+            name += '.json'
         self._wait_ego(self._timeout)
         self._begin_collision_epoch()
         # Re-subscribing can deliver a retained pre-load message immediately.
@@ -285,11 +290,31 @@ class MRPBackend:
             time.sleep(0.05)
         else:
             raise RuntimeError('Ego did not stop before requesting Park')
-        service = self._module.Service(self._client, self.config.get('event_service', '/Service_MoraiEventCmd'), 'morai_msgs/MoraiEventCmdSrv')
-        result = service.call(self._module.ServiceRequest({'request': {
+        service_name = self.config.get('event_service', '/Service_MoraiEventCmd')
+        service = self._module.Service(self._client, service_name, 'morai_msgs/MoraiEventCmdSrv')
+        request = self._module.ServiceRequest({'request': {
             'option': 2, 'ctrl_mode': 3, 'gear': 1,
             'lamps': {'turnSignal': 0, 'emergencySignal': 0}, 'set_pause': False,
-        }}), timeout=max(0.01, end-time.monotonic()))
+        }})
+        # During ScenarioLoad, Ego can resume before MRP re-advertises this
+        # service. Retry only rosbridge's explicit pre-dispatch absence error,
+        # within the original deadline. A timeout/other failure is ambiguous
+        # and must not trigger blind command replay.
+        attempts = 0
+        while time.monotonic() < end:
+            attempts += 1
+            try:
+                result = service.call(request, timeout=max(0.01, end-time.monotonic()))
+                break
+            except Exception as error:
+                exception_type = getattr(self._module, 'ServiceException', ())
+                if (not isinstance(error, exception_type) or
+                        str(error) != 'Service {} does not exist'.format(service_name)):
+                    raise
+                self._brake()
+                time.sleep(min(0.1, max(0, end-time.monotonic())))
+        else:
+            raise RuntimeError('MRP Park service unavailable before deadline: ' + service_name)
         response = dict(result).get('response', {})
         if int(response.get('gear', -1)) != 1:
             raise RuntimeError('MRP did not acknowledge gear P: {}'.format(result))
@@ -305,7 +330,8 @@ class MRPBackend:
                     began = began if began is not None else time.monotonic()
                     if time.monotonic()-began >= hold:
                         return {'park_verified': True, 'gear': 1, 'speed_mps': state['speed_mps'],
-                                'service_response': dict(result), 'ego_received_monotonic': last_stamp}
+                                'service_response': dict(result), 'service_attempts': attempts,
+                                'ego_received_monotonic': last_stamp}
                 else:
                     began = None
             time.sleep(0.05)
@@ -345,6 +371,13 @@ class MRPBackend:
                 report['status'] = 'partial'
                 report['topics'][topic] = {'subscriber_observed': None,
                                            'diagnostic_error': type(error).__name__ + ': ' + str(error)}
+        if any(row['subscriber_observed'] is False for row in report['topics'].values()):
+            report['recovery_hint'] = (
+                'MRP may publish Ego while its command subscriptions are disconnected. '
+                'With Ego parked, start the bridge first, then Load the same-build full ROS '
+                'network in MRP and reconnect Cmd Control and Publisher/Subscriber/Service. '
+                'Run doctor --live again. Do not disable network reload as a blind workaround; '
+                'this graph diagnostic is not a simulator acknowledgement or a start gate.')
         return report
 
     def close(self):
