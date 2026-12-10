@@ -25,6 +25,12 @@ telemetry automatically.
 
 ## Subsequent independent-image check on 2026-12-11
 
+The later [host-decoder follow-up](../results/live_decoder_followup.json) also
+exercised the actual validator while parked: scene pose matched, the expected
+`NO_DEPARTURE` verdict was recorded, and final Park was verified. No driving
+process was launched. It reduced input-conversion cost, but the fixed-duration
+live check still failed to establish sustained output within 0.5 s.
+
 The public GPU recipe was built from its public pinned base and source
 dependencies, without retained compiled operations. Through a separately built
 transport container, the host core captured vehicle, pedestrian and mixed
