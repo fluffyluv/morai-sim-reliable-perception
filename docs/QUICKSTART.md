@@ -115,6 +115,11 @@ Then follow [the BEVFusion guide](BEVFUSION.md). Model weights are available onl
 
 ## Connect your driving stack
 
+The four-camera/LiDAR native capture profile is not automatically a complete
+driving sensor profile. Add GNSS/IMU or your own localization/TF source if your
+stack needs them. Reading `/Ego_topic` for the evaluator does not publish an
+odometry/TF stream for Autoware, and this core does not replace localization.
+
 First run the [synthetic replay](VALIDATION.md#start-with-the-offline-regression). For live tests, edit `configs/validation/live.example.json` with your scenario basenames, expected start and goal, model/planner startup, readiness/route preparation, controller start and recording commands. The framework does not choose a route or implement a general-purpose planner.
 
 ```bash
