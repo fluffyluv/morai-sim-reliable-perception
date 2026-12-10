@@ -1,0 +1,13 @@
+.git
+.venv
+work
+local
+data
+checkpoints
+media/*.mp4
+media/LOCAL_*
+**/__pycache__
+dist
+build
+integrations/bevfusion/upstream
+integrations/bevfusion/mmcv-source

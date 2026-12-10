@@ -1,0 +1,9 @@
+upstream/
+mmcv-source/
+work_dirs/
+*.pkl
+*.pth
+*.onnx
+*.engine
+*.plan
+LOCAL_*

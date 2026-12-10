@@ -1,0 +1,112 @@
+# Setup and capture troubleshooting
+
+First distinguish an offline config/test result, real ROS transport, and a newly
+connected MRP capture. A passing test in one category does not prove the others.
+Keep one simulator, one collector and one ROS bridge on the chosen ports.
+
+## Core install
+
+**Editable install asks for `setup.py`.** The system pip is too old for this
+`pyproject.toml` package. Activate the isolated virtual environment and run
+`python -m pip install --upgrade pip`, then repeat the documented install.
+
+**OpenSSL/Twisted import error or old ROS package conflicts.** Do not install
+GPU/ROS dependencies globally to repair the core. Use a fresh venv without
+`--system-site-packages`, install `.[simulator]`, and keep ROS/rosbridge in its
+separate matching workspace or transport container. Python 3.8 is retained for
+the tested Noetic host, but new non-ROS core environments can use Python 3.11.
+The optional mixed `rospy` smoke fixture has additional ROS Python requirements;
+normal `morai-rp` clients do not import `rospy`.
+
+**`Set environment variable(s): MORAI_SAVE_ROOT`.** Set it in the same shell
+that runs the CLI, or replace the config paths with your actual directories.
+This variable is not automatically inherited by another terminal or Docker
+container.
+
+## MRP and ROS connection
+
+**No fresh Ego / bridge timeout.** Check MRP is licensed and connected to the
+intended ROS bridge. Personal MRP uses `/Ego_topic`, not the competition relay.
+Use the pinned MRP `morai_msgs` revision; an old MR `CtrlCmd.steering` message
+does not match MRP's `front_steer`/`rear_steer`. A running roscore alone does not
+prove simulator input. Run `morai-rp doctor --config local/mrp.json --live`
+before capture. That command sends no gear, scenario or motion commands.
+
+**Two-PC connection only works locally.** The server must bind to a trusted
+LAN interface, not `127.0.0.1`; see the two-PC commands in
+[Quickstart](QUICKSTART.md). Match the bridge IP/port in both the derived MRP
+network and the client config. Restrict bridge access to the simulator PC.
+
+**Messages work but files never appear.** SaveSensorData writes on the
+simulator machine. A WebSocket does not transfer those files. Use a local or
+explicit shared filesystem and check the configured `SensorData` directory.
+
+## Native sensor capture
+
+**RGB appears but LiDAR files do not.** Keep the default SaveSensorData writer:
+`is_custom_file_name=false`, empty custom name and file directory. This is the
+inspected MRP behavior used by the adapter. Enable LiDAR intensity and both
+native 3D instance/8Points GT capture options in MRP. Also check sensor IDs;
+the example expects cameras 1–4 and LiDAR 5, not arbitrary English names.
+
+**First GT is empty.** The default warm-up save is retained but excluded from
+accepted data. If subsequent labels are still empty, inspect asset availability,
+capture mode, pose and sensor coverage. Do not mark object scenes as background
+just to bypass the check. Native GT presence does not prove road support or
+useful camera visibility.
+
+**Scenario pose mismatch / missing actor IDs.** Save source templates in the
+same MRP build and map. Competition MR asset names/IDs may not exist in MRP.
+Check the scene visually; do not widen pose tolerance or delete expected IDs
+without understanding why the intended scene did not load.
+
+**Multiple new timestamps / changed files / checksum mismatch.** Stop another
+collector, unsolicited capture hotkey or writer before retrying. Native originals
+and partial output are retained. Resume only unchanged accepted data; use a new
+output session for a rejected partial scene. The collector does not delete files
+to make a rerun look clean.
+
+**Weather does not change between generated scenes.** The inspected saved MRP
+scenario schema has no weather/time field. Set a cohort in the UI and record it
+as expected metadata. Randomization applies only to supported existing fields.
+
+## Calibration and model input
+
+**Boxes project behind the camera / look offset.** Use the exact loaded Sensor
+JSON, native sensor IDs, image sizes and FOV. Saved sensor angles are degrees;
+derived native RPY and model box yaw are radians. LiDAR is X forward/Y left/Z up;
+camera optical axes are X right/Y down/Z forward. Do not apply the old MR
+heading bias to sensor extrinsics. Check projected geometry in all views that
+actually contain objects.
+
+**Intensity-scale mismatch.** Inspect native point values before export. The
+checked MRP scan was 0..255 and used `ros255`; `unit` is for already normalized
+input. Derived training conversion must normalize exactly once.
+
+**No validation scenes / fresh training cannot start.** The first capture
+example is intentionally one train layout. Add a separately grouped validation
+layout for training checks. Use `infer --split train` only to inspect that first
+scene, not as independent performance evidence.
+
+**CUDA out of memory / source build runs out of disk.** The GPU integration is
+separate from the core and can require tens of GB of build space. Start with
+batch size 1 and workers 0–2. Do not interpret model initialization, one-step
+training or inference on a tiny scan as a worst-case memory/latency guarantee.
+
+## Validation verdicts
+
+**Replay exits 1.** The supplied replay contains deliberate failed/incomplete
+cases. Inspect CSV/JSON verdicts; exit 1 is expected for that mixed example.
+
+**Collision telemetry missing / system error.** Select the documented heartbeat
+or event contract to match your simulator. An event-only stream needs a recent
+publisher-presence check. No collision message is not evidence that collision
+monitoring works. A reported collision is latched for the scenario even if later
+messages are empty. CollisionData has no server-side scene ID, so a delayed
+ambiguous event is retained conservatively.
+
+**Cleanup/Park failed.** Inspect MRP and stop the vehicle manually before
+continuing. A disconnected bridge cannot confirm Park. Do not treat process
+exit or a stale zero-speed message as proof the vehicle stopped. Only
+framework-owned processes are stopped; other stacks remain the operator's
+responsibility.

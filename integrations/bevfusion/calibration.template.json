@@ -1,0 +1,11 @@
+{
+  "description": "Fill from your checked same-sensor calibration. Nulls are deliberate: this is not runnable calibration.",
+  "lidar_coordinate_convention": "x_forward_y_left_z_up",
+  "camera_order": ["CAMERA_1", "CAMERA_2", "CAMERA_3", "CAMERA_4"],
+  "cameras": {
+    "CAMERA_1": {"width": null, "height": null, "cam2img": null, "lidar2cam": null},
+    "CAMERA_2": {"width": null, "height": null, "cam2img": null, "lidar2cam": null},
+    "CAMERA_3": {"width": null, "height": null, "cam2img": null, "lidar2cam": null},
+    "CAMERA_4": {"width": null, "height": null, "cam2img": null, "lidar2cam": null}
+  }
+}

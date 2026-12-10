@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "verification_date": "2026-12-11",
+  "simulator": "MRP",
+  "reference_build": "26.R1.H3",
+  "verification_kind": "read_only_preserved_native_outputs",
+  "new_connected_capture_performed": false,
+  "native_capture_id": "26-08-28-07-45-34-682997",
+  "source_sensor_sha256": "a264f74ff2795f595139d66b71ef7cef5504f386551b5c55918ae3be376dddb3",
+  "legacy_reference": {
+    "repository_revision_at_inspection": "b546ddd2bab3d9a3375b47deae1eb7246f4a5afa",
+    "helpers": [
+      {
+        "path": "dataset/morai_od/scripts/dynamic_capture_metadata.py",
+        "function": "normalized_sensor_calibration",
+        "last_change_commit": "76fa565aae9de5371e98750a91915585bad03cc0",
+        "sha256": "dbbe12e952dfcbe874b991073a053a14dd859938bcb327bc735f524894e20a0d"
+      },
+      {
+        "path": "dataset/morai_od/scripts/build_fastbev_sunny13_1500_dataset.py",
+        "function": "calibration_from_sensor_config",
+        "sha256": "0023487207b8a27039faa4a859e00b992ea79b74c7709efbb05b7ef33659f73d"
+      }
+    ],
+    "lidar2cam_max_absolute_matrix_difference": 1.6653345369377348e-16
+  },
+  "native_lidar": {
+    "points": 19200,
+    "dtype": "little_endian_float32_xyzi",
+    "finite": true,
+    "zero_xyz_returns": 0,
+    "intensity_min": 0.0,
+    "intensity_max": 255.0,
+    "sha256": "7a22360864de925a3269379d543262649051bb508b8b9a6bbc09137d7b781a84"
+  },
+  "native_annotations": {
+    "components": 3,
+    "raw_classes": ["Pedestrian"],
+    "instance_sha256": "d8814a840d35b0c4cff1d4d21938bf1dd4077a7a81bb70b3a78494ca1faf24da",
+    "eight_points_sha256": "2db85dff2b4cfd1c4fd3dd4e4aa89edcd7e77946982fb7e9b9f72deed3673d02"
+  },
+  "native_camera_png_integrity": {
+    "CAMERA_1": {"width": 1280, "height": 720, "passed": true},
+    "CAMERA_2": {"width": 640, "height": 480, "passed": true},
+    "CAMERA_3": {"width": 640, "height": 480, "passed": true},
+    "CAMERA_4": {"width": 1280, "height": 720, "passed": true}
+  },
+  "projection_comparison": {
+    "method": "Transform native LiDAR 8Points with derived lidar2cam; compare nearest same-parent corners to native camera BBox3D optical coordinates, then compare pinhole pixels to that native BBox3D row.",
+    "CAMERA_1": {
+      "corners": 24,
+      "maximum_optical_corner_distance_m": 0.0017279573498819008,
+      "maximum_screen_corner_distance_px": 0.5308812545899119,
+      "bbox3d_sha256": "61fec66fc4f1d6d148a7453f88a3bb204edacbddb8e27307ba728879bb48466a"
+    },
+    "CAMERA_2": {
+      "corners": 8,
+      "maximum_optical_corner_distance_m": 0.0016934726954365826,
+      "maximum_screen_corner_distance_px": 0.15481705556005101,
+      "bbox3d_sha256": "dde70a410487625a7107aebd41e097f154bd986be6f4e4871c8f3131c1343bd4"
+    },
+    "CAMERA_3": {"corners": 0, "reason": "No matching annotated actor in this view"},
+    "CAMERA_4": {"corners": 0, "reason": "No matching annotated actor in this view"}
+  },
+  "additional_native_gt_readonly_check": {
+    "nonempty_annotation_files": 12,
+    "component_counts": {"Obstacle": 33, "Bus": 6, "Truck": 3}
+  },
+  "limitations": [
+    "A preserved native sample and CPU/mock transport checks are not a new connected-MRP capture campaign.",
+    "This verifies the inspected profile's geometry/files, not every MRP version or sensor configuration.",
+    "Projection agreement is not a perception accuracy, physical-ground-support or closed-loop safety measurement."
+  ]
+}

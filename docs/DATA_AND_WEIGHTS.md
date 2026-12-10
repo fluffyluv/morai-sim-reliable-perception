@@ -18,6 +18,21 @@ Requests may cover the trained BEVFusion checkpoint used for the reported final 
 
 TensorRT engines depend on the target environment and are not interchangeable checkpoint files. Available files, compatible dependencies, upstream notices, and permissible redistribution are confirmed for the requested materials before transfer.
 
+The measured reference E12 checkpoint is 215,840,895 bytes (205.84 MiB). Its
+SHA256 and model source pins are in the
+[BEVFusion source lock](../integrations/bevfusion/source-lock.json). A requested
+checkpoint can be used with the [offline inference guide](BEVFUSION.md);
+compatibility with the user's sensor geometry still requires checking.
+
+## Storage and planned delivery
+
+The current local inventory is about 63.34 GB for the preserved training export
+trees. A selected RGB/LiDAR/native-3D-GT/metadata training payload is about
+18.08 GB before packaging. These are decimal file-size sums, not measured
+compressed downloads. No public data package has yet been constructed or
+uploaded. The [distribution proposal](DISTRIBUTION.md) compares delivery
+options and explicitly separates available files from planned releases.
+
 ## Request example
 
 ```text

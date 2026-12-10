@@ -1,0 +1,20 @@
+{
+  "profile": "MRP",
+  "reference_build": "26.R1.H3",
+  "rosbridge": {"host": "127.0.0.1", "port": 9090, "timeout_s": 10.0},
+  "heading_offset_deg": 0.0,
+  "ego_topic": "/Ego_topic",
+  "collision_topic": "/CollisionData",
+  "scenario_topic": "/ScenarioLoad",
+  "capture_topic": "/SaveSensorData",
+  "control_topic": "/ctrl_cmd",
+  "event_service": "/Service_MoraiEventCmd",
+  "ego_max_age_s": 2.0,
+  "stationary_speed_mps": 0.05,
+  "stationary_hold_s": 0.5,
+  "paths": {
+    "save_root": "${MORAI_SAVE_ROOT}",
+    "scenario_dir": "${MORAI_SAVE_ROOT}/Scenario/R_KR_PR_K-city_2025",
+    "sensor_data_dir": "${MORAI_SAVE_ROOT}/SensorData"
+  }
+}

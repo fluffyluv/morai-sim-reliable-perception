@@ -1,0 +1,20 @@
+{
+  "explanation": "Copy selected rules into a campaign config only after inspecting your own saved MRP schema and ground/clearance constraints. These are existing-field edits, not an asset catalog.",
+  "randomization": [
+    {
+      "paths": [
+        "/egoVehicle/initPosition/rot/yaw"
+      ],
+      "choices": ["0.000", "5.000", "-5.000"]
+    },
+    {
+      "paths": [
+        "/objectList/0/initTransform/pos/x",
+        "/objectList/0/initTransform/pos/_x"
+      ],
+      "uniform": [10.0, 15.0],
+      "decimals": 3
+    }
+  ],
+  "warning": "These particular paths/values are illustrative, not safe positions for an arbitrary map. Unit and physical support must be verified in MRP before scaling collection. Keep all variants of one layout in the same split."
+}

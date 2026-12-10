@@ -1,0 +1,41 @@
+name: Reproduction or setup problem
+description: Report a framework setup, capture, export, model or validation issue.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not upload simulator license files, credentials, proprietary maps,
+        private data, or unreviewed recordings. A minimal synthetic example is
+        preferable. A GPU inference check is not a closed-loop driving result.
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment and revisions
+      description: Repository commit, Python/OS, MRP build, ROS message revision; GPU/driver if relevant.
+    validations:
+      required: true
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Install / ROS transport
+        - Scenario generation / capture
+        - Native GT / calibration / export
+        - BEVFusion build / training / inference
+        - Validator / recording / cleanup
+        - Documentation
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Minimal command and expected / actual behavior
+      description: Include the exact error and sanitized config, not a whole private workspace.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence and scope
+      description: Was this synthetic replay, preserved native data, or a newly connected MRP session? Redact private paths and secrets.

@@ -1,0 +1,131 @@
+{
+  "source_revision": "b546ddd2bab3d9a3375b47deae1eb7246f4a5afa",
+  "files": {
+    "perception/detection3d/common/evaluation/base5_subgroup.py": {
+      "source_path": "perception/detection3d/common/evaluation/base5_subgroup.py",
+      "source_sha256": "736065ef460fc28e23b21edc6da0acbf9bc52ebcbdebbb7ba15509fe357e7c1b",
+      "public_sha256": "736065ef460fc28e23b21edc6da0acbf9bc52ebcbdebbb7ba15509fe357e7c1b"
+    },
+    "perception/detection3d/common/evaluation/morai_detection.py": {
+      "source_path": "perception/detection3d/common/evaluation/morai_detection.py",
+      "source_sha256": "3bc317935a9ce91ab5a103cf30bd39257a71942c79b561f22863a48fd282f22a",
+      "public_sha256": "3bc317935a9ce91ab5a103cf30bd39257a71942c79b561f22863a48fd282f22a"
+    },
+    "perception/detection3d/bevfusion/view_geometry.py": {
+      "source_path": "perception/detection3d/bevfusion/view_geometry.py",
+      "source_sha256": "101b00f945583513488c925cb967cd2b70c8ed7cc41f720e8eecd977c79a6995",
+      "public_sha256": "101b00f945583513488c925cb967cd2b70c8ed7cc41f720e8eecd977c79a6995"
+    },
+    "perception/detection3d/bevfusion/depth_raster.py": {
+      "source_path": "perception/detection3d/bevfusion/depth_raster.py",
+      "source_sha256": "c027bb8c5ac3ce67487facb61a7ec8fe73124d6d45b1235f349377d0fa759975",
+      "public_sha256": "c027bb8c5ac3ce67487facb61a7ec8fe73124d6d45b1235f349377d0fa759975"
+    },
+    "perception/detection3d/bevfusion/plugin/morai_rectangular_bev.py": {
+      "source_path": "perception/detection3d/bevfusion/plugin/morai_rectangular_bev.py",
+      "source_sha256": "92f7611c6f7cf11738fe86a1352340ebc7e35a8717dd5ed45212b717419d3581",
+      "public_sha256": "92f7611c6f7cf11738fe86a1352340ebc7e35a8717dd5ed45212b717419d3581"
+    },
+    "perception/detection3d/bevfusion/plugin/morai_base5_dataset.py": {
+      "source_path": "perception/detection3d/bevfusion/plugin/morai_base5_dataset.py",
+      "source_sha256": "4ce16b83988d8d9532c5a778235432a8aba31a092e353d8ea25c0510e80e8cca",
+      "public_sha256": "4ce16b83988d8d9532c5a778235432a8aba31a092e353d8ea25c0510e80e8cca"
+    },
+    "perception/detection3d/bevfusion/plugin/morai_metric.py": {
+      "source_path": "perception/detection3d/bevfusion/plugin/morai_metric.py",
+      "source_sha256": "5601e79e23f0bccaabbde33f32670f62ccc00e500cd5df330659fb4f4bbd2c2b",
+      "public_sha256": "5601e79e23f0bccaabbde33f32670f62ccc00e500cd5df330659fb4f4bbd2c2b"
+    },
+    "perception/detection3d/bevfusion/plugin/morai_point_filter.py": {
+      "source_path": "perception/detection3d/bevfusion/plugin/morai_point_filter.py",
+      "source_sha256": "b95164c131921b67bcdbaca2ab2faa721432483b839a5a7cfc5a30b788ed7414",
+      "public_sha256": "b95164c131921b67bcdbaca2ab2faa721432483b839a5a7cfc5a30b788ed7414"
+    },
+    "perception/detection3d/bevfusion/plugin/morai_training_runtime.py": {
+      "source_path": "perception/detection3d/bevfusion/plugin/morai_training_runtime.py",
+      "source_sha256": "6ec5d05676a53fa64e253e13d29fffe1a9834e3f8f7adf7f4e539fcb4bd04866",
+      "public_sha256": "6ec5d05676a53fa64e253e13d29fffe1a9834e3f8f7adf7f4e539fcb4bd04866"
+    },
+    "perception/detection3d/bevfusion/plugin/morai_transfusion_head.py": {
+      "source_path": "perception/detection3d/bevfusion/plugin/morai_transfusion_head.py",
+      "source_sha256": "9f9204d79a8c4e4ed4222f07640a3cf8ef4e482c4715e6f68c7db19bb8b43a16",
+      "public_sha256": "9f9204d79a8c4e4ed4222f07640a3cf8ef4e482c4715e6f68c7db19bb8b43a16"
+    },
+    "perception/detection3d/bevfusion/plugin/morai_assigner.py": {
+      "source_path": "perception/detection3d/bevfusion/plugin/morai_assigner.py",
+      "source_sha256": "72ef09480c637c2ca9ad3105494adefdb11d34bcd81742f1328d65928d80cc94",
+      "public_sha256": "72ef09480c637c2ca9ad3105494adefdb11d34bcd81742f1328d65928d80cc94"
+    },
+    "perception/detection3d/bevfusion/plugin/morai_pool_optimization.py": {
+      "source_path": "perception/detection3d/bevfusion/plugin/morai_pool_optimization.py",
+      "source_sha256": "5923d482c13c1c50909ffc72e5e4eaf46aaa19523351d89a787d2e0d15c9b4b2",
+      "public_sha256": "5923d482c13c1c50909ffc72e5e4eaf46aaa19523351d89a787d2e0d15c9b4b2"
+    },
+    "perception/detection3d/bevfusion/plugin/morai_depth_raster.py": {
+      "source_path": "perception/detection3d/bevfusion/plugin/morai_depth_raster.py",
+      "source_sha256": "eac70a9c59ed2b5bf972eb1a32504a1ef9a96b8ec97cfb5b996f5ceb93f55b96",
+      "public_sha256": "eac70a9c59ed2b5bf972eb1a32504a1ef9a96b8ec97cfb5b996f5ceb93f55b96"
+    },
+    "perception/detection3d/bevfusion/plugin/morai_query_memory.py": {
+      "source_path": "perception/detection3d/bevfusion/plugin/morai_query_memory.py",
+      "source_sha256": "7e76a00655dc2fd7dd53ee65fdd6eadc08662ad1f39f9eeb6a93e0869a4a3bcb",
+      "public_sha256": "7e76a00655dc2fd7dd53ee65fdd6eadc08662ad1f39f9eeb6a93e0869a4a3bcb"
+    },
+    "perception/detection3d/bevfusion/plugin/morai_base3_dataset.py": {
+      "source_path": "perception/detection3d/bevfusion/plugin/morai_base3_dataset.py",
+      "source_sha256": "7a9852bcc71461f22f4e2cb5d09458b4789eaad05470d2d829aea4863206190e",
+      "public_sha256": "7a9852bcc71461f22f4e2cb5d09458b4789eaad05470d2d829aea4863206190e"
+    },
+    "perception/detection3d/bevfusion/plugin/morai_image_aug.py": {
+      "source_path": "perception/detection3d/bevfusion/plugin/morai_image_aug.py",
+      "source_sha256": "a00ef502f941b1bc7d6481e7f93a8beb3974b5335e6b1367cab63034d3130425",
+      "public_sha256": "a00ef502f941b1bc7d6481e7f93a8beb3974b5335e6b1367cab63034d3130425"
+    },
+    "perception/detection3d/bevfusion/plugin/morai_separated_depth_lss.py": {
+      "source_path": "perception/detection3d/bevfusion/plugin/morai_separated_depth_lss.py",
+      "source_sha256": "6c361e135c2c13522981fb3c6074a03adac955c16deb6e9a9e7cd5c2eaad7245",
+      "public_sha256": "6c361e135c2c13522981fb3c6074a03adac955c16deb6e9a9e7cd5c2eaad7245"
+    },
+    "app/acceleration_startup.py": {
+      "source_path": "docker/bevfusion/app/acceleration_startup.py",
+      "source_sha256": "8ce19b75f31bd1c5505f3930d5fbb1cfe4dd0879214f750678a2711bf5418f61",
+      "public_sha256": "8ce19b75f31bd1c5505f3930d5fbb1cfe4dd0879214f750678a2711bf5418f61"
+    },
+    "app/head_runtime_optimization.py": {
+      "source_path": "docker/bevfusion/app/head_runtime_optimization.py",
+      "source_sha256": "33e13e3fe8c048cbab85c08c0a63197a7944280e2e47b0fefddfa5c625e4fe74",
+      "public_sha256": "33e13e3fe8c048cbab85c08c0a63197a7944280e2e47b0fefddfa5c625e4fe74"
+    },
+    "app/inference_parallel.py": {
+      "source_path": "docker/bevfusion/app/inference_parallel.py",
+      "source_sha256": "5e5568e02009ae9fd4c5adc212e80dfad60e4e02b1531e15bef6569833752068",
+      "public_sha256": "5e5568e02009ae9fd4c5adc212e80dfad60e4e02b1531e15bef6569833752068"
+    },
+    "app/camera_tensorrt.py": {
+      "source_path": "docker/bevfusion/app/camera_tensorrt.py",
+      "source_sha256": "54e59e545e7b4e6f0690251fec2c1e30460c1b86e8af56543872ca4f40fcfe6b",
+      "public_sha256": "54e59e545e7b4e6f0690251fec2c1e30460c1b86e8af56543872ca4f40fcfe6b"
+    },
+    "app/inference_optimization.py": {
+      "source_path": "docker/bevfusion/app/inference_optimization.py",
+      "source_sha256": "3b48f532c93a7c6e21b8d0ef1e3c7389aa092a11d7673b91a9adc13be0a41310",
+      "public_sha256": "3b48f532c93a7c6e21b8d0ef1e3c7389aa092a11d7673b91a9adc13be0a41310"
+    },
+    "perception/detection3d/bevfusion/plugin/separated_bev_pool.cu": {
+      "source_path": "perception/detection3d/bevfusion/plugin/separated_bev_pool.cu",
+      "source_sha256": "4adf4715bd64cd1c72db7cb79216f1ff8507f47b0d89ca5247c1dca796ce868f",
+      "public_sha256": "4adf4715bd64cd1c72db7cb79216f1ff8507f47b0d89ca5247c1dca796ce868f"
+    },
+    "export_camera.py": {
+      "source_path": "perception/detection3d/bevfusion/scripts/export_base5_camera_tensorrt.py",
+      "source_sha256": "bbdf3fd50a63a2dfaf7af01297afd65a02d2fa68c9046f12417d09486b852ea7",
+      "public_sha256": "81ad6f675ed9570b9dd1cdc60c75921dae7655648a22282bb091cbe6c01fdb68"
+    }
+  },
+  "adaptations": [
+    "Minimal package registration excludes inactive temporal probes.",
+    "Standalone config flattens selected Base5 geometry into public locked upstream base.",
+    "export_camera.py root/app lookup adapts to this directory.",
+    "run.py and prepare_dataset.py are new public entry points."
+  ]
+}

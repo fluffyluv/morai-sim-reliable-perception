@@ -22,3 +22,11 @@ LOCAL_*
 .env.*
 credentials*
 token*
+work/
+local/
+data/
+checkpoints/
+dist/
+build/
+*.egg-info/
+.venv/
