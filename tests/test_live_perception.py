@@ -238,6 +238,88 @@ def test_old_receipt_is_dropped_not_published_as_empty_and_next_fresh_packet_wor
     assert packets(h)[0]['sample_id'] == h.requests[1]['sample_id']
 
 
+def warning_config(tmp_path):
+    path = fixture_config(tmp_path)
+    config = json.loads(path.read_text())
+    config['output'].update(warn_receipt_age_s=.5, max_receipt_age_s=1.)
+    return save(path, config)
+
+
+def test_delayed_outputs_publish_unchanged_with_count_events_status_and_throttled_stderr(tmp_path, capsys):
+    path = warning_config(tmp_path)
+    h = Harness(path)
+    h.bundle_hook = lambda: h.bundle(age=.7)
+    out = tmp_path / 'run'
+    result = run_live(path, out, max_frames=2, dependencies=h.deps())
+    assert result['status'] == 'complete'
+    assert result['counts']['published_frames'] == 2
+    assert result['counts']['published_with_age_warning'] == 2
+    assert result['counts']['dropped_frames'] == 0
+    assert result['latency_policy'] == dict(warn_receipt_age_s=.5, max_receipt_age_s=1.)
+    for packet, request in zip(packets(h), h.requests):
+        assert packet['timestamps']['acquisition'] == request['acquisition']
+        assert 'latency_policy' not in packet and 'age_warning' not in packet
+    events = [json.loads(line) for line in (out/'events.jsonl').read_text().splitlines()]
+    assert len([row for row in events if row['event'] == 'latency_warning']) == 2
+    published = [row for row in events if row['event'] == 'packet_published']
+    assert all(row['age_warning'] and row['receipt_age_s'] > .5 for row in published)
+    statuses = [row for name, row in h.published if name == '/test/perception_status']
+    assert all(row['latency_policy'] == result['latency_policy'] for row in statuses)
+    assert capsys.readouterr().err.count('publishing delayed result') == 1
+
+
+def test_hard_expiry_drops_one_result_but_does_not_stop_runner(tmp_path, capsys):
+    path = warning_config(tmp_path)
+    h = Harness(path)
+    h.bundle_hook = lambda: h.bundle(age=1.2 if h.bundle_calls == 1 else 0.)
+    result = run_live(path, tmp_path/'run', max_frames=1, dependencies=h.deps())
+    assert result['status'] == 'complete' and len(h.requests) == 2
+    assert result['counts']['dropped_frames'] == 1
+    assert result['counts']['published_with_age_warning'] == 0
+    assert len(packets(h)) == 1 and packets(h)[0]['sample_id'] == h.requests[1]['sample_id']
+    assert 'dropping this result; runner continues' in capsys.readouterr().err
+
+
+def test_soft_warning_cannot_hide_expiry_during_filtering_or_serialization(tmp_path, monkeypatch):
+    path = warning_config(tmp_path)
+    h = Harness(path)
+    original = live_module.check_output_freshness
+    checks = []
+
+    def age_while_filtering(packet, **kwargs):
+        age = [.7, 1.01][len(checks)] if len(checks) < 2 else .1
+        checks.append(age)
+        kwargs['now_monotonic_s'] = kwargs['bundle_received_monotonic_s'] + age
+        return original(packet, **kwargs)
+
+    monkeypatch.setattr(live_module, 'check_output_freshness', age_while_filtering)
+    result = run_live(path, tmp_path/'run', max_frames=1, dependencies=h.deps())
+    assert result['status'] == 'complete' and result['counts']['dropped_frames'] == 1
+    assert result['counts']['published_with_age_warning'] == 0
+    assert len(packets(h)) == 1 and packets(h)[0]['sample_id'] == h.requests[1]['sample_id']
+
+
+@pytest.mark.parametrize('warning', [0, -.1, True, float('inf'), .5, 1.])
+def test_invalid_optional_warning_is_explained_during_config_check(tmp_path, warning):
+    path = fixture_config(tmp_path)
+    config = json.loads(path.read_text())
+    config['output']['warn_receipt_age_s'] = warning  # Legacy hard maximum is .5.
+    save(path, config)
+    with pytest.raises(ValueError, match='warn_receipt_age_s'):
+        load_live_config(path)
+
+
+def test_null_or_omitted_warning_does_not_change_existing_hard_limit(tmp_path):
+    path = fixture_config(tmp_path)
+    assert load_live_config(path)['output']['max_receipt_age_s'] == .5
+    config = json.loads(path.read_text())
+    config['output']['warn_receipt_age_s'] = None
+    save(path, config)
+    checked = load_live_config(path)
+    assert checked['output']['warn_receipt_age_s'] is None
+    assert checked['output']['max_receipt_age_s'] == .5
+
+
 def test_clock_reset_during_inference_invalidates_only_old_epoch(tmp_path):
     path = fixture_config(tmp_path)
     h = Harness(path)

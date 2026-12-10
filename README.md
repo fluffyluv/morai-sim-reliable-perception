@@ -100,8 +100,12 @@ Remaining reference work is tracked openly: [user-stack and sensor qualification
 and [independent-machine GPU qualification](https://github.com/fluffyluv/morai-sim-reliable-perception/issues/4).
 The [host-decoder follow-up](results/live_decoder_followup.json) includes
 361 CPU tests and an actual parked validator load/verdict/Park check. Input
-conversion is faster, but sustained live delivery within the unchanged 0.5 s
-example limit is still not established. See [testing scope](docs/TESTING.md).
+conversion improved in that loaded, co-located MRP/inference session; the
+reported 0.5 s expirations are host/setup observations, not a universal
+framework limit. The [current output policy](docs/ONLINE_INTEGRATION.md#output-age-warning-versus-hard-expiry)
+warns above 0.5 s and drops only results above 1.0 s in the public example;
+both are editable, and existing private configs are not silently rewritten.
+See [testing scope](docs/TESTING.md) for the measured boundaries.
 
 ## Development workflow
 

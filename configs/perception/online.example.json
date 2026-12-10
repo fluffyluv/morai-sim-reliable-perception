@@ -1,6 +1,7 @@
 {
   "online_policy": {
-    "max_receipt_age_s": 0.5,
+    "warn_receipt_age_s": 0.5,
+    "max_receipt_age_s": 1.0,
     "max_acquisition_age_s": null,
     "ego_filter": {
       "enabled": false,

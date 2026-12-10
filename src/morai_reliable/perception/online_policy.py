@@ -180,13 +180,14 @@ class FreshnessDecision:
     reason: str
     receipt_age_s: object = None
     acquisition_age_s: object = None
+    warning: bool = False
 
 
 def check_output_freshness(packet, *, expected_acquisition, expected_frame_id,
                            submitted_epoch, current_epoch,
                            bundle_received_monotonic_s, now_monotonic_s,
                            max_receipt_age_s, acquisition_now=None,
-                           max_acquisition_age_s=None):
+                           max_acquisition_age_s=None, warn_receipt_age_s=None):
     """Reject wrong-session, late, non-live or mismatched output before publish.
 
     ``bundle_received_monotonic_s`` must be the oldest component receipt for
@@ -194,6 +195,10 @@ def check_output_freshness(packet, *, expected_acquisition, expected_frame_id,
     nonnegative integers, incremented on reconnect/clock reset. The optional
     acquisition-age check is meaningful only with independently verified clock
     provenance; a matching domain name is necessary but not synchronization.
+
+    An optional warning age allows delayed publication up to the separate hard
+    maximum. It never overrides identity, epoch or acquisition-age rejection.
+    Omitting it preserves the caller's existing hard-expiry behavior.
 
     Expected operational rejections return a decision. Invalid caller policy
     or malformed packet raises ValueError. A rejection is not an empty frame.
@@ -209,6 +214,11 @@ def check_output_freshness(packet, *, expected_acquisition, expected_frame_id,
     maximum = _finite(max_receipt_age_s, 'max_receipt_age_s')
     if maximum <= 0:
         raise ValueError('max_receipt_age_s must be positive')
+    warning_age = None
+    if warn_receipt_age_s is not None:
+        warning_age = _finite(warn_receipt_age_s, 'warn_receipt_age_s')
+        if not 0 < warning_age < maximum:
+            raise ValueError('warn_receipt_age_s must be positive and below max_receipt_age_s')
     if (acquisition_now is None) != (max_acquisition_age_s is None):
         raise ValueError('Acquisition clock and its age limit must be supplied together')
     if acquisition_now is not None:
@@ -239,4 +249,6 @@ def check_output_freshness(packet, *, expected_acquisition, expected_frame_id,
             return FreshnessDecision(False, 'acquisition_clock_regressed', age, acquisition_age)
         if acquisition_age > maximum_acquisition:
             return FreshnessDecision(False, 'acquisition_expired', age, acquisition_age)
-    return FreshnessDecision(True, 'fresh_local_receipt', age, acquisition_age)
+    warning = warning_age is not None and age > warning_age
+    return FreshnessDecision(True, 'receipt_age_warning' if warning else 'fresh_local_receipt',
+                             age, acquisition_age, warning)

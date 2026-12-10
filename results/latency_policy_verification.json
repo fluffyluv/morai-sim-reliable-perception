@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "measured_date": "2026-12-11",
+  "timezone": "Asia/Seoul",
+  "base_revision": "66134922d07770d70f72f190c734427f7e023035",
+  "cpu_tests": 408,
+  "scope": "Host output-admission policy and parked shared-host execution; not new model speed, AP or driving",
+  "sources_sha256": {
+    "src/morai_reliable/perception/live.py": "6e347a27853b2283f968e5a51f884dd6ad8e7fd819ed83da289411337db91398",
+    "src/morai_reliable/perception/online_policy.py": "a1f0733fbc386736013e24d6141bb94d7bfb3c29187190ae9385b860f71052d6",
+    "configs/perception/live.example.json": "774948d59dbf0ca5a483db7872b1eb8c83724adf17365d3d290941fefd8fe041",
+    "configs/perception/online.example.json": "9e9e18b35a2af902df101bd55041931941dc1d24ada00fb43aeb9b5bb52f4c65"
+  },
+  "historical_scope": {
+    "observed_decoder_medians_ms": [
+      135,
+      30
+    ],
+    "applies_to": "New ROS-over-WebSocket receiver on a co-located MRP/inference workstation",
+    "original_native_ros_competition_bridge": "Already used vectorized NumPy field views since 2026-09-30; organized row strides refined 2026-10-12",
+    "original_runtime_bottleneck_measured": false,
+    "old_05s_rejection_record_preserved": true
+  },
+  "policy": {
+    "warn_receipt_age_s": 0.5,
+    "max_receipt_age_s": 1.0,
+    "exact_boundary": "Age <= warning: normal; warning < age <= maximum: publish warned; age > maximum: drop result and continue",
+    "age_origin": "Oldest component receipt at the Python host, same monotonic clock",
+    "warning_stderr_rate_limit_s": 1.0,
+    "original_acquisition_and_detection_schema_preserved": true,
+    "existing_private_maximum_preserved": true,
+    "invalid_identity_epoch_or_disconnect_checks_relaxed": false,
+    "input_skew_or_age_limits_changed": false,
+    "universal_driving_safety_limit": false
+  },
+  "environment": {
+    "gpu": "NVIDIA GeForce RTX 5060 Ti",
+    "gpu_memory_total_mib": 16311,
+    "simulator": "MRP 26.R1.H3, K-City, Ioniq5, P/stationary",
+    "placement": "MRP renderer, rosbridge, host receiver and detector share one physical workstation",
+    "image_id": "sha256:3ef157c8a3d7a2ff94dc41d83076c1106e85b8cb61882629cecbb5c7519e6e93",
+    "checkpoint_sha256": "f3ade1bf17375c061ea6c0284d636cfc647c98b745f4534cb365499e1394dba8",
+    "calibration_sha256": "6b8e3233c7ad7ef8b5b1daf2e288c286536e2aa3b8c16fc4b8f9a86fed0d1de0",
+    "host_policy_only": true,
+    "image_rebuilt": false,
+    "sensor_profile_changed": false,
+    "controller_started": false
+  },
+  "actual_stream_check": {
+    "passed": true,
+    "configured_duration_after_ready_s": 35,
+    "actual_elapsed_after_ready_s": 35.47061549600039,
+    "includes_cold_first_request": true,
+    "counts": {
+      "submitted_frames": 19,
+      "published_frames": 18,
+      "dropped_frames": 1,
+      "ego_points_removed": 0,
+      "ego_boxes_removed": 0,
+      "published_with_age_warning": 18
+    },
+    "independent_packets": 18,
+    "independent_validation_errors": [],
+    "published_receipt_age_s": {
+      "samples": 18,
+      "minimum": 0.5068986249989393,
+      "median": 0.6089515029998438,
+      "maximum": 0.8032619910009089
+    },
+    "hard_dropped_receipt_ages_s": [
+      2.1891730749994167
+    ],
+    "stage_durations": {
+      "push_camera": {
+        "count": 548,
+        "median_s": 0.006429119001040817,
+        "minimum_s": 0.0008146570016833721,
+        "maximum_s": 0.6330834000000323
+      },
+      "push_lidar": {
+        "count": 150,
+        "median_s": 0.03189714600011939,
+        "minimum_s": 0.003676397998788161,
+        "maximum_s": 0.12186201100121252
+      },
+      "worker_request": {
+        "count": 19,
+        "median_s": 0.23898837500019,
+        "minimum_s": 0.21655299899975944,
+        "maximum_s": 1.6684535530002904
+      }
+    },
+    "final_park_verified": true,
+    "owned_container_remaining": false,
+    "temporary_bundle_children_remaining": 0
+  },
+  "shared_host_observations": {
+    "logical_cpu_count": 12,
+    "load_average_1m": {
+      "samples": 22,
+      "minimum": 12.22,
+      "median": 12.93,
+      "maximum": 14.69
+    },
+    "gpu_utilization_percent": {
+      "samples": 22,
+      "minimum": 16,
+      "median": 30.5,
+      "maximum": 95
+    },
+    "gpu_memory_used_mib": {
+      "samples": 22,
+      "minimum": 4562,
+      "median": 7721.0,
+      "maximum": 7721
+    },
+    "qualification": "Sampled during shared-host execution, not isolated causal CPU/GPU bottleneck attribution"
+  },
+  "boundaries": [
+    "More admitted delayed results do not establish faster inference or sustained 0.5 s delivery.",
+    "This machine/setup observation is not an intrinsic framework or other-PC performance limit.",
+    "A faster/separate simulator PC may improve timing, but no second physical machine was measured.",
+    "The hard budget is configurable application policy, not a certified safe age at highway speeds.",
+    "No historical competition runtime optimization, autonomous drive, or full tracker/planner qualification was performed.",
+    "The existing GPU image is reused as a detector worker; changed admission policy runs on the host core.",
+    "No dataset/model upload or original competition source/data edit."
+  ]
+}
