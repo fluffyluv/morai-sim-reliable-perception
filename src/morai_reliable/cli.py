@@ -31,6 +31,11 @@ def parser():
     network.add_argument('--port', type=int, default=9090)
     network.add_argument('--minimal', action='store_true',
                          help='Experimental sparse profile; removes other interfaces and Simulator rows (not validated in MRP 26.R1.H3)')
+    sensors = sub.add_parser('prepare-sensors', help='Derive ROS1 streaming endpoints from a saved MRP four-camera/one-LiDAR profile')
+    sensors.add_argument('--template', required=True)
+    sensors.add_argument('--output', required=True)
+    sensors.add_argument('--host', default='127.0.0.1')
+    sensors.add_argument('--port', type=int, default=9090)
     dataset = sub.add_parser('dataset', help='Generate, capture and export native sensor scenes')
     ds = dataset.add_subparsers(dest='dataset_command', required=True)
     generate = ds.add_parser('generate')
@@ -86,6 +91,21 @@ def main(argv=None):
                     'profile_mode': 'experimental_minimal' if args.minimal else 'preserve_vendor_layout',
                     'note': ('File preparation does not contact MORAI. Review before Load/Connect; '
                              'non-capture interfaces are preserved in the default mode.')})
+        elif args.command == 'prepare-sensors':
+            from .sensors import derive_ros_sensor_profile
+            template, output = Path(args.template), Path(args.output)
+            document = derive_ros_sensor_profile(json.loads(template.read_text(encoding='utf-8')),
+                                                  args.host, args.port)
+            # Complete validation/serialization before creating the destination.
+            # A new name is mandatory, including when template==output.
+            payload = (json.dumps(document, indent=2, ensure_ascii=False, allow_nan=False) + '\n').encode('utf-8')
+            output.parent.mkdir(parents=True, exist_ok=True)
+            with output.open('xb') as stream:
+                stream.write(payload)
+            _print({'sensors': str(output), 'profile': 'MRP_26.R1.H3_ROS1_streaming',
+                    'note': ('Offline file preparation only. Geometry, sensor periods, capture choices '
+                             'and other sensors are preserved; review before Load/Connect. '
+                             'This command does not establish timestamp semantics or modify running MRP.')})
         elif args.command == 'dataset':
             from .dataset import generate_campaign, capture_campaign, export_frames, convert_sensor_config
             if args.dataset_command == 'generate':

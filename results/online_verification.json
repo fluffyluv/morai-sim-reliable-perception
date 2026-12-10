@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "verification_date": "2026-12-10",
+  "scope": "ROS1 sensor-to-model-to-JSON transport on parked licensed MRP, not driving, accuracy or physical latency qualification",
+  "source_sha256": {
+    "src/morai_reliable/sensors/__init__.py": "f3f43603f1fd841357bda543fd88a249a39e3510eb3ea9c041c602044946b4b6",
+    "src/morai_reliable/sensors/bundle.py": "91752f6114a75bc02156fe3d92f2c22339fd902f3a6de2418967465a61cad0dd",
+    "src/morai_reliable/sensors/profile.py": "6253a7a764582542428a2ab794410c60a022c6ffa6bdf0605ff3397642e355af",
+    "src/morai_reliable/sensors/ros1.py": "f53bcf50870416315e1a808df460b2583d6145ecf0ea0bdfef7b9ef0cd10fb03",
+    "src/morai_reliable/perception/live.py": "70ca319909f9eec7e03dfdbb410c95b403053db7d20f75aa618c0a5b6b98d73f",
+    "src/morai_reliable/perception/online_policy.py": "b0e471a636df1357ab9a342326765174a26ceb95506f90e037e175a2ba24de46",
+    "src/morai_reliable/perception/worker.py": "4067c54aad8251d60a7ceea8622222932d58788415fb7c4524f3ea7e191e25e3",
+    "src/morai_reliable/cli.py": "047448769545b54bc705d59a39f24e0546f1b5f8fddf71a48c961ffe4ca0ea21"
+  },
+  "cpu": {
+    "python": "3.8",
+    "pillow": "10.4.0",
+    "tests_passed": 339,
+    "inputs": "synthetic/mock fixtures, not simulator accuracy evaluation",
+    "new_coverage": [
+      "bounded compressed JPEG and PointCloud2 decoding, endian/stride/intensity declarations",
+      "latest-only source-header bundles, skew, age, duplicate and backwards-clock handling",
+      "close-during-decode and transient-disconnect epoch invalidation",
+      "calibration-bound optional Ego filtering without a generic exclusion radius",
+      "owned persistent JSONL process, protocol identity, bounds and cancellation",
+      "publish-time freshness/connection rechecks and preservation of unrelated files",
+      "offline same-build sensor-profile derivation without geometry/rate changes"
+    ]
+  },
+  "clean_core_package": {
+    "status": "passed",
+    "source_distribution_then_wheel": true,
+    "fresh_noneditable_install_outside_checkout_without_pythonpath": true,
+    "without_ros_or_ml_optional_dependencies": true,
+    "all_core_python_files_hash_equal": 30,
+    "cli_prepare_sensors_and_live_help": "passed",
+    "pip_check": "passed",
+    "exact_license_notice_and_third_party_notice_bytes": "passed",
+    "wheel_bytes": 97145,
+    "wheel_sha256": "9f6e9e4bba4b365b748e12af046e36ac833dd6516678e8f4790f4cb0a2c92c23",
+    "gpu_image_built": false
+  },
+  "connected_sensor_check": {
+    "build": "MRP 26.R1.H3",
+    "map": "K-City",
+    "vehicle": "Ioniq5",
+    "motion": "stationary; this adapter sent no gear, scenario, route or control commands",
+    "streams": "four sensor_msgs/CompressedImage JPEG cameras and one sensor_msgs/PointCloud2 LiDAR",
+    "diagnostic_sensor_period_s": 0.2,
+    "lidar_points_per_observed_frame": 57600,
+    "declared_intensity_scale": "ros255",
+    "observed_raw_intensity_min_max": [0.0, 242.0],
+    "qualified_bundles": 10,
+    "observed_source_skew_ms_min_max": [6.0, 77.0],
+    "configured_source_skew_limit_ms": 80.0,
+    "source_clock_resets_in_these_bundles": 0,
+    "physical_exposure_time_verified": false,
+    "rate_observation": "A 30 Hz camera / 15 Hz LiDAR session accumulated severe transport backlog. A new 5 Hz derivative, bridge restart and sensor reconnect restored these bundles. Multiple conditions changed, so this is not an isolated frequency benchmark."
+  },
+  "connected_model_topic_check": {
+    "local_evidence_id": "live_gpu_check_20261210_234352",
+    "status": "complete",
+    "model_ready_events": 1,
+    "requests_submitted": 4,
+    "published_frames": 3,
+    "independent_subscriber_frames": 3,
+    "independent_packet_validation_errors": 0,
+    "detections_per_frame": [4, 4, 4],
+    "cold_start_outputs_discarded": 1,
+    "discard_reason": "bundle_receipt_expired",
+    "discarded_bundle_receipt_age_s": 86.79281418599567,
+    "published_oldest_component_receipt_ages_s": [0.4425996810023207, 0.48826996999559924, 0.4738905150006758],
+    "configured_output_receipt_age_limit_s": 0.5,
+    "timing_interpretation": "Local callback receipt through publication, not source acquisition latency, throughput benchmark or a recommended control budget",
+    "frame_id": "lidar",
+    "calibration_sha256": "6b8e3233c7ad7ef8b5b1daf2e288c286536e2aa3b8c16fc4b8f9a86fed0d1de0",
+    "checkpoint_sha256": "f3ade1bf17375c061ea6c0284d636cfc647c98b745f4534cb365499e1394dba8",
+    "runtime": "Existing compatible image, public locked Python source, two retained source-equal compiled operations; not a clean GPU build",
+    "ego_filter_enabled": false,
+    "qualitative_caveat": "An extra vehicle proposal near Ego remained; raw packet delivery does not establish planner-ready detections",
+    "control_qualified": false,
+    "owned_container_remaining": false,
+    "temporary_bundle_children_remaining": 0
+  },
+  "connected_transport_loss_check": {
+    "scope": "Closed only the read-only probe's own real ROS socket, not MRP or the server",
+    "actual_bundle_before_close": true,
+    "epoch_before": 0,
+    "epoch_after": 1,
+    "sticky_connection_lost": true,
+    "bundle_emitted_after_loss": false,
+    "passed": true
+  },
+  "remaining": [
+    "Clean GPU Docker build and independent-machine qualification, deferred by the author",
+    "Setup-specific calibration, source-clock/exposure and body-footprint review",
+    "User tracker/planner message conversion and supervised closed-loop driving qualification",
+    "Cross-build detector evaluation and multi-epoch training if needed"
+  ],
+  "not_claimed": ["closed-loop driving success", "physical acquisition latency", "detector accuracy", "a production 5 Hz driving recommendation", "a complete Autoware distribution", "universal safety or unseen-object recognition"]
+}

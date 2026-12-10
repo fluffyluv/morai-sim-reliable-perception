@@ -2,7 +2,7 @@
 
 **A framework for simulation data capture, BEVFusion development, and closed-loop validation with your own driving stack.**
 
-[Getting started](docs/QUICKSTART.md) | [Dataset capture](docs/DATASET.md) | [BEVFusion](docs/BEVFUSION.md) | [Your stack](docs/STACK_INTERFACE.md) | [Tested scope](docs/TESTING.md)
+[Getting started](docs/QUICKSTART.md) | [Dataset capture](docs/DATASET.md) | [BEVFusion](docs/BEVFUSION.md) | [Online sensors](docs/ONLINE_INTEGRATION.md) | [Your stack](docs/STACK_INTERFACE.md) | [Tested scope](docs/TESTING.md)
 
 Companion materials for **Reliable Camera–LiDAR Perception via Simulation-Based Data Generation and Closed-Loop Validation**.
 
@@ -14,9 +14,10 @@ Manuscript submitted to KRoC 2027. This repository does not claim acceptance or 
 
 - Generate scenario variants from your own MRP-saved layouts, collect native camera/LiDAR/GT snapshots, check their integrity, and resume interrupted campaigns without overwriting accepted frames.
 - Export native captures, derive BEVFusion training inputs with explicit sensor calibration, train or evaluate the included reference configuration, and run offline inference.
+- Subscribe to four JPEG camera streams and a PointCloud2 LiDAR stream, form bounded-skew latest-only bundles, run a persistent model worker, and publish non-latched detection/status JSON topics. This adapter never commands the vehicle.
 - Run configurable validation campaigns against your own driving stack, with scenario loading, departure/goal/stop/collision criteria, owned-process cleanup, and JSON/CSV evidence.
 
-The paper's experiments used competition **MR `25.S4.MolitCamp03`**. The public capture/validation core has been ported to personal **MRP `26.R1.H3`**, with matching message definitions and native-file handling. Newly connected three-scene capture, native geometry/export, offline GPU inference, persistent two-request inference and a read-only telemetry probe have been checked; the [port and verification record](docs/MRP_PORT.md) separates these from unverified live driving and from the historical paper results. MRP uses raw Ego heading with **0° correction**, not the historical MR −1.347° correction.
+The paper's experiments used competition **MR `25.S4.MolitCamp03`**. The public capture/validation core has been ported to personal **MRP `26.R1.H3`**, with matching message definitions and native-file handling. Newly connected three-scene capture, native geometry/export, offline GPU inference and parked live sensor/model/topic transport have been checked; the [port and verification record](docs/MRP_PORT.md) separates these from unverified live driving and from the historical paper results. MRP uses raw Ego heading with **0° correction**, not the historical MR −1.347° correction.
 
 This is an integration framework, **not a turnkey autonomous-driving stack**.
 You need your own MORAI license and installed simulator. Simulator executables, vendor maps, asset catalogs, the full Autoware stack, datasets and weights are not bundled. The dataset collector can run without a planner; live closed-loop validation requires your own stack commands. Start with a user-reviewed layout and a one-scene capture before a large campaign.
@@ -48,29 +49,32 @@ The release is **alpha**. Offline software, ROS transport with a synthetic simul
 ## Bring your own planning and control
 
 The framework owns scenario/capture orchestration, evaluation rules and evidence.
-Your stack owns live sensor transport, localization, tracking/prediction,
-planning and control, and connects its chosen online detector.
+Your stack owns localization, tracking/prediction, planning and control. Use
+the included ROS1 sensor/detector adapter or connect your own live transport.
 Connect it through explicit start, readiness/route, controller and stop commands;
 you do not need to fork the evaluator or adopt the historical competition stack.
-The included BEVFusion integration is a detector reference, not a complete live
-ROS perception node. [The integration guide](docs/STACK_INTERFACE.md) explains that
-boundary and the first low-speed test.
+The included BEVFusion integration is a detector reference, not a complete
+tracking/planning pipeline. [The integration guide](docs/STACK_INTERFACE.md)
+explains that boundary and the first low-speed test.
 
 A separate [3D detection payload contract](docs/PERCEPTION_INTERFACE.md) makes
 class names, geometric-center boxes, frames and timestamp provenance explicit
 for adapters. The included [model-once stdio adapter](docs/BEVFUSION.md#7-persistent-single-frame-stdio-adapter)
 accepts explicit four-camera/LiDAR bundles and returns those packets without
-reloading the model per frame. An offline output converter is also included.
-Neither supplies live sensor synchronization, a ROS publisher or planner-message
-conversion; those remain your adapter's responsibility.
+reloading the model per frame. The [online runner](docs/ONLINE_INTEGRATION.md)
+adds bounded source-header skew, receipt-age expiry, connection-epoch checks
+and JSON publication. It does not infer a physical acquisition clock, convert
+planner messages or invent velocities/track IDs. Ego-footprint filtering is
+explicit and disabled until the user's actual geometry is reviewed.
 
 ```mermaid
 flowchart LR
     S["MORAI MRP<br/>your licensed installation"] --> D["Capture and export<br/>included"]
     D --> M["BEVFusion train / infer<br/>included"]
-    S --> B["Sensor / localization adapters<br/>user supplied"]
+    S --> B["ROS1 sensor adapter<br/>included; calibration required"]
     B --> M
-    B --> T
+    S --> L["Localization<br/>user supplied"]
+    L --> T
     M --> T["Tracking / prediction,<br/>planning and control<br/>user supplied"]
     T --> S
     V["Validator<br/>included"] -. "scenario / lifecycle" .-> S
@@ -79,9 +83,9 @@ flowchart LR
 ```
 
 The live arrows show integration boundaries, not a tested autonomous loop.
-Native capture/offline inference and the read-only MRP telemetry probe have
-separate evidence; sensor-to-model-to-planner delivery still requires your
-adapter and a supervised driving test.
+Native capture, offline inference, live sensor/model transport and the MRP
+telemetry probe have separate evidence. Detector-to-tracker/planner conversion
+still requires your adapter and a supervised driving test.
 
 Integration details vary between simulator builds and robotics workspaces. Use
 the [troubleshooting and AI-agent handoff guide](docs/INTEGRATION_HELP.md) to
@@ -89,7 +93,7 @@ isolate a problem, adapt your own wrapper or open a reproducible issue. There is
 no assumption that an AI agent can diagnose an undocumented setup without logs,
 and no need to publish credentials, licensed assets or a whole bag to ask for help.
 
-Remaining reference work is tracked openly: [online sensor/stack adapter](https://github.com/fluffyluv/morai-sim-reliable-perception/issues/3)
+Remaining reference work is tracked openly: [user-stack and sensor qualification](https://github.com/fluffyluv/morai-sim-reliable-perception/issues/3)
 and [clean GPU build qualification](https://github.com/fluffyluv/morai-sim-reliable-perception/issues/4).
 
 ## Development workflow

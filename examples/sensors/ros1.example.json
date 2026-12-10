@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "cameras": {
+    "CAMERA_1": {"topic": "/your_camera_1/compressed", "frame_id": "your_camera_1"},
+    "CAMERA_2": {"topic": "/your_camera_2/compressed", "frame_id": "your_camera_2"},
+    "CAMERA_3": {"topic": "/your_camera_3/compressed", "frame_id": "your_camera_3"},
+    "CAMERA_4": {"topic": "/your_camera_4/compressed", "frame_id": "your_camera_4"}
+  },
+  "lidar": {"topic": "/your_lidar/points", "frame_id": "your_lidar", "point_intensity_scale": "ros255"},
+  "timing": {
+    "mode": "source_header",
+    "clock_domain": "REPLACE_WITH_VERIFIED_COMMON_ACQUISITION_CLOCK",
+    "source": "REPLACE_WITH_MEASURED_PUBLISHER_HEADER_PROVENANCE",
+    "max_skew_s": 0.08,
+    "max_age_s": 0.5,
+    "max_future_s": 0.05
+  },
+  "limits": {"max_image_bytes": 16777216, "max_image_pixels": 16000000, "max_cloud_bytes": 64000000, "max_points": 2000000}
+}
