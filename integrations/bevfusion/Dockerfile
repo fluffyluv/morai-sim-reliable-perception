@@ -5,7 +5,7 @@ ARG MAX_JOBS=2
 ARG TORCH_CUDA_ARCH_LIST="7.5;8.6;8.9;12.0+PTX"
 ENV PIP_NO_CACHE_DIR=1 PYTHONUNBUFFERED=1 MAX_JOBS=${MAX_JOBS} \
     TORCH_CUDA_ARCH_LIST=${TORCH_CUDA_ARCH_LIST} \
-    PYTHONPATH=/opt/reference/integrations/bevfusion/source:/opt/reference/integrations/bevfusion/upstream \
+    PYTHONPATH=/opt/reference/src:/opt/reference/integrations/bevfusion/source:/opt/reference/integrations/bevfusion/upstream \
     TORCH_EXTENSIONS_DIR=/work/torch_extensions \
     MPLSETUPCFG=/opt/reference/integrations/bevfusion/matplotlib-setup.cfg
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -13,7 +13,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       pkg-config libfreetype6-dev libpng-dev libqhull-dev \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /opt/reference
+COPY LICENSE NOTICE THIRD_PARTY_NOTICES.md /opt/reference/
 COPY integrations/bevfusion /opt/reference/integrations/bevfusion
+COPY src/morai_reliable /opt/reference/src/morai_reliable
 RUN python -m pip install pip==26.1.2 setuptools==69.5.1 wheel==0.47.0 \
     && python -m pip install -r integrations/bevfusion/requirements.txt
 RUN python integrations/bevfusion/prepare_upstream.py --dependency mmcv \

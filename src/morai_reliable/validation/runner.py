@@ -7,6 +7,7 @@ import math
 import shutil
 import time
 import traceback
+import uuid
 from dataclasses import asdict
 from pathlib import Path
 
@@ -14,6 +15,7 @@ from .config import load_config
 from .engine import Evaluation, Evaluator
 from .processes import OwnedProcesses
 from .telemetry import SnapshotTelemetrySource, read_jsonl
+from .stack_contract import load_contract, verify_readiness
 
 
 def _write_json(path, value):
@@ -162,6 +164,26 @@ def _run_case(config, scenario, case_dir, live, adapter, telemetry_factory):
         "goal_x": str(evaluator.criteria.goal_x), "goal_y": str(evaluator.criteria.goal_y),
     }
     manifest = {"id": scenario["id"], "criteria": asdict(evaluator.criteria), "mode": "live" if live else "replay"}
+    integration = config.get("external_stack")
+    readiness = None
+    readiness_status = "NOT_CHECKED" if integration is not None and live else "NOT_REQUESTED"
+    if integration is not None:
+        contract_snapshot = case_dir / "external_stack_contract.json"
+        # Preserve the exact bytes validated with the campaign config, rather
+        # than rereading a file that another process could edit mid-campaign.
+        contract_snapshot.write_bytes(integration["raw"])
+        contract = load_contract(contract_snapshot)
+        context.update({
+            "stack_contract": str(contract_snapshot),
+            "stack_readiness_file": str(case_dir / "stack_readiness.json"),
+            "stack_run_token": uuid.uuid4().hex,
+        })
+        manifest["external_stack"] = {
+            "interface": contract["document"]["interface"],
+            "stack_id": contract["document"]["stack_id"],
+            "sha256": contract["sha256"], "snapshot": contract_snapshot.name,
+            "readiness_max_age_s": integration["readiness_max_age_s"],
+        }
     if live:
         manifest["collision_observation_mode"] = config["collision_mode"]
     for key in ("scenario_file", "telemetry_file"):
@@ -188,8 +210,12 @@ def _run_case(config, scenario, case_dir, live, adapter, telemetry_factory):
             if config["commands"].get("load"):
                 _commands(config, "load", context, processes, event)
             else:
+                # MRP 26.R1.H3 recovered with its saved Ego network sidecar;
+                # preserve-network loading is a separate build-specific option.
                 adapter.load_scenario(scenario["simulator_name"], load_network=bool(scenario.get("load_network", True)))
             event("SCENARIO_LOADED")
+            event("SCENARIO_SETTLING", duration_s=scenario["load_settle_s"])
+            time.sleep(scenario["load_settle_s"])
             if scenario.get("expected_start") is not None:
                 pose_check = "FAILED"
             pose_check = _verify_start_pose(adapter, scenario.get("expected_start"),
@@ -197,6 +223,17 @@ def _run_case(config, scenario, case_dir, live, adapter, telemetry_factory):
             _commands(config, "stack", context, processes, event, persistent=True)
             _commands(config, "prepare", context, processes, event)
             processes.check_running(prefix="stack_")
+            if integration is not None:
+                event("STACK_READINESS_CHECK", contract_sha256=contract["sha256"])
+                readiness_status = "FAILED"
+                readiness = verify_readiness(
+                    context["stack_readiness_file"], contract,
+                    run_token=context["stack_run_token"], case_id=scenario["id"],
+                    max_age_s=integration["readiness_max_age_s"], now=time.time(),
+                )
+                readiness_status = "VERIFIED"
+                event("STACK_READY", stack_id=contract["document"]["stack_id"],
+                      evidence="stack_readiness.json")
             source = (telemetry_factory(adapter, scenario) if telemetry_factory else
                       SnapshotTelemetrySource(
                           adapter, freshness_s=evaluator.criteria.max_sample_gap_s,
@@ -278,6 +315,7 @@ def _run_case(config, scenario, case_dir, live, adapter, telemetry_factory):
             "input_manifest": "input_manifest.json",
             "collision_observation_mode": config["collision_mode"] if live else "recorded_trace",
             "scenario_pose_check": pose_check,
+            "stack_readiness": readiness_status,
         })
         event("CASE_FINISHED", cleanup_status=result["cleanup_status"])
         _write_json(case_dir / "result.json", result)

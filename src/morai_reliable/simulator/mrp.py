@@ -234,6 +234,8 @@ class MRPBackend:
 
     def load_scenario(self, name, load_network=True):
         name = str(name)
+        if not isinstance(load_network, bool):
+            raise ValueError('Scenario load_network must be a boolean')
         if Path(name).name != name or not name or '\\' in name:
             raise ValueError('ScenarioLoad accepts a simulator-installed basename, not a host path')
         self._wait_ego(self._timeout)
@@ -313,7 +315,37 @@ class MRPBackend:
         state = self._wait_ego(timeout_s or self._timeout)
         return {'connected': True, 'profile': 'MRP', 'fresh_ego': True,
                 'state': state, 'collision_message_observed': state['collision_received_monotonic'] is not None,
+                'command_connections': self.inspect_command_connections(),
                 'note': 'Read-only connectivity test; no scenario, capture, gear or motion command sent.'}
+
+    def inspect_command_connections(self):
+        """Best-effort ROS graph diagnostics, never a control-start gate.
+
+        A publishing Ego alone does not prove that MRP consumes save/load
+        commands. rosbridge aggregates clients into one ROS node, so graph
+        subscribers are useful evidence but not proof of simulator delivery.
+        """
+        report = {'status': 'observed', 'topics': {},
+                  'limitation': 'ROS graph observation only; a subscriber is not a simulator acknowledgement.'}
+        if self._client is None or not hasattr(self._module, 'Service'):
+            report['status'] = 'unavailable'
+            return report
+        for key, default in (('scenario', '/ScenarioLoad'),
+                             ('capture', '/SaveSensorData'),
+                             ('control', '/ctrl_cmd')):
+            topic = self.config.get(key + '_topic', default)
+            try:
+                service = self._module.Service(self._client, '/rosapi/subscribers', 'rosapi/Subscribers')
+                response = service.call(self._module.ServiceRequest({'topic': topic}),
+                                        timeout=min(self._timeout, 2.0))
+                nodes = dict(response).get('subscribers', [])
+                report['topics'][topic] = {'subscriber_observed': bool(nodes),
+                                           'subscriber_nodes': list(nodes)}
+            except Exception as error:
+                report['status'] = 'partial'
+                report['topics'][topic] = {'subscriber_observed': None,
+                                           'diagnostic_error': type(error).__name__ + ': ' + str(error)}
+        return report
 
     def close(self):
         if self._client is None:

@@ -19,7 +19,7 @@ python -m pip install -e '.[simulator,export,test]'
 python -m pytest -q
 ```
 
-The installation does not download models or start the simulator. Use [BEVFusion's separate Docker instructions](BEVFUSION.md) for GPU dependencies; do not install old MMDetection packages into this core environment.
+The installation does not download models or start the simulator. Use [BEVFusion's separate Docker instructions](BEVFUSION.md) for GPU dependencies; do not install old MMDetection packages into this core environment. The core `export` extra pins Pillow below 11; the GPU recipe has its own image-library versions. Do not install `.[export]` into that GPU environment to resolve a core-host problem or force both environments to share one Pillow version. Exchange the checked files and contracts between them instead.
 
 ## Connect MRP
 
@@ -32,6 +32,12 @@ If you already have ROS1 Noetic and the matching MRP `morai_msgs` package, sourc
 ```bash
 roslaunch rosbridge_server rosbridge_websocket.launch address:=127.0.0.1 port:=9090
 ```
+
+Check the actual listener with `ss -ltn 'sport = :9090'`. Some older rosbridge/
+Autobahn combinations still bind all interfaces despite the `address` argument;
+the argument is not proof of isolation. If it shows `0.0.0.0` or `[::]`, use an
+appropriate firewall/trusted isolated network or a corrected bridge build
+before enabling control access. Do not expose it to the Internet.
 
 Otherwise the transport-only image builds the official MRP message revision:
 
@@ -56,7 +62,20 @@ morai-rp prepare-network \
 morai-rp doctor --config local/mrp.json
 ```
 
-The network template must be saved by **your own same-build MRP** and contain the named ROS interfaces. The tool preserves their vendor fields, keeps Ego `UNIQUEID=0`, removes Simulator `-100`, and selects Ego/Object/Collision, ScenarioLoad, SaveSensorData, control and event service. It refuses to overwrite an output. Load this derived network through MRP's file selector; if your selector lists only installed files, copy it to the same-version Network folder under a new basename. Do not use the GUI-modified copy as the next generation source.
+The network template must be saved by **your own same-build MRP** and contain
+the named ROS interfaces. By default the tool retains the vendor's full row
+layout, ordering and Ego/Simulator metadata. It updates only the seven required
+Ego interfaces: Ego/Object/Collision, ScenarioLoad, SaveSensorData, control and
+event service. Other interfaces keep their source settings: this is **not a
+network whitelist**. Review the result before connecting; the framework does
+not automatically call unrelated services. It refuses to overwrite an output.
+
+Load the derived network through MRP's file selector; if your selector lists
+only installed files, copy it to the same-version Network folder under a new
+basename. Preserve a separate original template. The optional `--minimal`
+seven-row profile is experimental: a sparse profile did not restore all
+subscribers in the connected MRP check, whereas the original full profile did.
+This observation does not establish a vendor root cause.
 
 For two PCs, change the rosbridge host to the ROS machine's reachable IP when deriving the profile (`--host ROS_PC_IP`) and in `local/mrp.json`. Also bind the **server** to the ROS PC's LAN interface instead of loopback:
 
@@ -84,18 +103,45 @@ sensor files available across PCs.
 morai-rp doctor --config local/mrp.json --live
 ```
 
-This last command only checks fresh Ego telemetry and reports observed collision evidence. It does not load a scenario, switch gear, request a capture or start a controller. If it cannot see fresh Ego, fix the network/message revision before collection.
+This command checks fresh Ego telemetry, reports observed collision evidence,
+and includes best-effort `command_connections` ROS graph diagnostics for load,
+save and control subscribers. It does not load a scenario, switch gear, request
+a capture or start a controller. `subscriber_observed: false` explains why Ego
+can arrive while commands do nothing; `null` means the graph query failed, not
+that a subscriber exists. These are diagnostics, not a new hard execution gate,
+and a ROS subscriber is not a simulator acknowledgement. If fresh Ego is absent,
+fix the network/message revision before collection. See
+[connection troubleshooting](TROUBLESHOOTING.md#mrp-and-ros-connection).
 
 ## Collect one scene first
 
-Follow [the dataset guide](DATASET.md) to save reviewed layout templates and edit `configs/dataset/mrp_static.example.json`. Generation is offline; capture contacts MRP:
+Follow [the dataset guide](DATASET.md) to save reviewed layout templates. Keep
+your configuration outside the shared examples:
 
 ```bash
-morai-rp dataset generate --config configs/dataset/mrp_static.example.json --output work/campaign
+cp configs/dataset/mrp_static.example.json local/dataset.json
+```
+
+In the copied file, set the actual `map_name`, `network_template` to
+`"mrp_ego_ros.json"`, and the first template's `path` to `"mrp_layout_a.json"`.
+These paths are relative to `local/dataset.json`, not the shell. Save that
+reviewed object-bearing layout under `local/` before generating. The example
+keeps one training layout; a real training run also needs a separate validation
+layout group. Generation is offline; capture contacts MRP:
+
+```bash
+morai-rp dataset generate --config local/dataset.json --output work/campaign
 morai-rp dataset capture --config local/mrp.json --manifest work/campaign/manifest.json --output work/captures
 ```
 
 The collector installs new scenario files only, confirms the expected Ego position, requests Park, preserves a warm-up snapshot separately, and copies complete native timestamp groups. It does not remove files from the simulator's SensorData directory. Repeated collection therefore needs space in both the simulator output and capture archive. Use `--resume` only with unchanged inputs and verified earlier raw files.
+
+Keep the reviewed network connected before capture. The tested capture path
+loads each generated same-build Ego network sidecar (`capture.load_network:
+true`), waits for scene/reconnection settling (`settle_s: 4.0`), then checks
+fresh expected Ego pose before requesting Park and saving. Earlier reload and
+no-reload attempts failed; full-layout preservation alone was not the fix.
+See [the port record](MRP_PORT.md) for the tested sequence and limits.
 
 Inspect the captured RGB, GT, asset presence, ground placement and scene layout before scaling up. Structural checks do not establish full visibility, absence of physical overlap, or correctness of the simulator's annotation itself. Weather/time cohorts are set through MRP's UI; the generator does not invent unsupported scenario fields to change them.
 
@@ -113,7 +159,25 @@ morai-rp dataset export --capture-root work/captures --output work/export \
 
 Then follow [the BEVFusion guide](BEVFUSION.md). Model weights are available only by request; a new training run can start without the paper's E12 checkpoint.
 
+For the first single-layout capture, use `--split train` in both offline
+inference and rendering. The example's `val` commands require a separately
+captured validation layout; an empty validation set is not a broken model.
+Inspecting the first training scene is not independent performance evaluation.
+
+After offline input inspection, [the persistent stdio adapter](BEVFUSION.md#7-persistent-single-frame-stdio-adapter)
+lets your bridge keep the model loaded while sending explicit frame bundles.
+Its response uses [the detection packet contract](PERCEPTION_INTERFACE.md).
+Your bridge must supply synchronization/time provenance and adapt the packets
+to your tracker/planner's messages; this is not an automatically started ROS
+perception node. Connect that stack to the validator only after a supervised
+low-speed integration check.
+
 ## Connect your driving stack
+
+This is the framework's extension boundary, not a requirement to distribute
+your planner or controller. You provide reviewed executable hooks and keep the
+stack's own message types and launch files. The validator observes outcomes; it
+does not translate arbitrary detector messages into your planner's inputs.
 
 The four-camera/LiDAR native capture profile is not automatically a complete
 driving sensor profile. Add GNSS/IMU or your own localization/TF source if your
@@ -121,6 +185,12 @@ stack needs them. Reading `/Ego_topic` for the evaluator does not publish an
 odometry/TF stream for Autoware, and this core does not replace localization.
 
 First run the [synthetic replay](VALIDATION.md#start-with-the-offline-regression). For live tests, edit `configs/validation/live.example.json` with your scenario basenames, expected start and goal, model/planner startup, readiness/route preparation, controller start and recording commands. The framework does not choose a route or implement a general-purpose planner.
+
+For an explicit topic/frame/readiness contract, start instead from
+`configs/validation/external_stack.example.json` and follow
+[the external-stack interface](STACK_INTERFACE.md). It adds a read-only
+pre-start observer and per-case readiness evidence; it does not provide a
+planner, online detector bridge or safe-route proof.
 
 ```bash
 morai-rp validate --config local/validation.json --output work/live-validation \

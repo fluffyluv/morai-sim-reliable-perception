@@ -1,11 +1,17 @@
 # Verification and known boundaries
 
-The implementation target is **personal MRP 26.R1.H3**, not the MR competition
-runtime. Tests below were run during extraction on 2026-12-11. Historical paper
-metrics remain separate from these software checks.
+The implementation target is **personal MRP 26.R1.H3**, ported from tools used
+with competition **MR 25.S4.MolitCamp03**. Historical paper metrics remain
+separate from these software and connected checks. Some extraction artifacts
+retain their original recorded date; the newly connected check below was run
+on 2026-12-10 after correcting the workstation clock. See [the port record](MRP_PORT.md).
 
 The compact machine-readable summary is
 [`framework_verification.json`](../results/framework_verification.json).
+The current interface extension passed **195 CPU tests** and a clean core-wheel
+installation outside the checkout. Its source hashes, two-request GPU worker
+check and remaining issues are in
+[`interface_verification.json`](../results/interface_verification.json).
 
 ## Reproduce the CPU checks
 
@@ -36,22 +42,32 @@ morai-rp validate --config configs/validation/replay.json \
 | Check | Evidence and boundary |
 | --- | --- |
 | Collector generation/export and validation engine | Automated CPU tests: layout-group splits, resume identities, missing/corrupt native files, PNG validity, native GT geometry, classification and cleanup cases |
+| External-stack contract | CPU schema, receipt identity/freshness and mocked controller-start ordering checks; a read-only connected MRP probe also confirmed actual Ego/Collision types and fresh message receipts. It did not test online BEVFusion-to-planner delivery. |
+| 3D detection payload | CPU validation/conversion checks for native-LiDAR frame, geometric-center 7D boxes, classes, scores and caller-supplied acquisition-time provenance. No live inference node or acquisition-latency measurement was tested by this schema check. |
 | Real ROS transport | A dedicated ROS master, rosbridge, MRP message/service schema and **synthetic ROS publisher** exercised doctor, Park service, ScenarioLoad, SaveSensorData and export; this was not a MORAI session |
 | Clean transport image | The Dockerfile built from a pinned ROS Noetic base and official MRP messages; this is a transport image, not the GPU image |
 | Preserved native MRP data | Four PNGs, 19,200 XYZI points and native component GT parsed; calibration agreed with the historical helper within 1.67e-16; two object-bearing camera views checked against native GT, maximum screen difference 0.531 px |
 | BEVFusion source and checkpoint | Exact upstream source patch verified; reference E12 state dict loaded strictly, one preserved MRP frame completed GPU AMP inference |
 | Fresh training execution | One synthetic GPU training step, validation and checkpoint save completed; this is not a convergence or AP result |
 | Offline generation scale | 30,750 synthetic scenarios and 30,750 sidecars generated and checksum-verified in temporary RAM storage; no simulator/sensor acquisition or diversity-performance claim |
+| Newly connected MRP native save | Licensed `26.R1.H3`, Ioniq5, K-City, P at rest: warm-up and accepted background saves each contained four readable RGB PNGs, 19,200 XYZI points and expected empty native GT. No actor annotation, ScenarioLoad or driving was tested by this background pilot. |
+| Newly connected static campaign | Vehicle, pedestrian and mixed-object scenes captured 3/3 using Ego-only full interface sidecars, network reload, 4 s settling and fresh expected Ego pose before post-load Park. Native file/actor checks passed; no controller or closed-loop drive was involved. |
+| New native geometry | 136 matching native LiDAR/camera corners across the three scenes: maximum optical discrepancy 2.28 mm and screen discrepancy 0.317 px. This checks the inspected sensor/profile coordinates, not detector accuracy. |
+| New capture to GPU | All three native frames exported, calibrated, converted and processed with the reference checkpoint. A qualitative four-camera/BEV rendering was inspected. No AP or cross-build performance claim. |
+| Persistent detector worker | One loaded model processed two offline requests with the detection-packet contract; boxes, classes and scores exactly matched the offline reference for those inputs. Public locked Python source was used, but two matching compiled operation binaries came from the retained development image. Acquisition metadata was explicitly synthetic, not a latency measurement. |
 
 The detailed native-data report is
 [`mrp_native_contract_verification.json`](../results/mrp_native_contract_verification.json).
+New connected capture, lifecycle trials and read-only probe evidence are in
+[`mrp_connected_verification.json`](../results/mrp_connected_verification.json).
 The GPU environment, input provenance and untested optimization paths are in
 [`VERIFICATION.json`](../integrations/bevfusion/VERIFICATION.json).
 
 ## Still required on a user's installation
 
-- A newly connected, licensed MRP run: the tests above do not establish that a
-  new ScenarioLoad or native capture succeeded in today's simulator session.
+- Visual GT/projection and physical actor-placement review for each new sensor,
+  map and asset profile. Passing the three-scene acquisition lifecycle does not
+  establish the correctness or visibility of every native label.
 - A complete clean build of the GPU image. GPU executions used an existing
   compatible development image with the new public source mounted read-only.
 - Review of the user's assets, sensor calibration, point intensity range,
@@ -100,6 +116,13 @@ configs, integration source and documentation are used from the Git checkout.
 Both distribution formats retain the exact Apache LICENSE, project NOTICE and
 third-party notice files. CI checks the archive contents as well as the source
 tree; this does not license separately excluded data or media.
+
+The latest core-package check installed a wheel built from its sdist into a new
+venv with no ML/ROS dependencies or editable install, ran outside the checkout
+with `PYTHONPATH` unset, and confirmed all 23 core Python files matched the tested
+source. Its replay, mocked external readiness/start/Park lifecycle, `pip check`
+and exact notice checks passed. This is core-package evidence, not a clean
+GPU-image or connected-driving result.
 
 ```bash
 python -m pip install 'build>=1.2,<1.3'

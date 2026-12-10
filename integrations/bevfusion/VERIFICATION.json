@@ -1,6 +1,8 @@
 {
   "verified_date": "2026-12-11",
   "scope": "Public reference extraction smoke tests, not model accuracy or simulator driving qualification",
+  "subsequent_connected_checks_2026_12_10": "../../results/mrp_connected_verification.json",
+  "subsequent_persistent_interface_checks_2026_12_10": "../../results/interface_verification.json",
   "environment": {
     "kind": "Existing local CUDA image with prebuilt MMCV/BEVFusion extensions; public source mounted read-only",
     "gpu": "NVIDIA GeForce RTX 5060 Ti 16 GB",

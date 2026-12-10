@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 
 from .engine import Criteria
+from .stack_contract import load_contract
 
 
 def _positive(value, label):
@@ -38,6 +39,12 @@ def load_config(path):
         item = dict(raw)
         if "simulator_name" in item and (not isinstance(item["simulator_name"], str) or not item["simulator_name"].strip()):
             raise ValueError("simulator_name must be a nonempty string")
+        if "load_network" in item and not isinstance(item["load_network"], bool):
+            raise ValueError("scenario load_network must be a JSON boolean")
+        settle = item.get("load_settle_s", 4.0)
+        if isinstance(settle, bool) or not isinstance(settle, (int, float)) or not math.isfinite(settle) or settle < 0:
+            raise ValueError("scenario load_settle_s must be a finite nonnegative number")
+        item["load_settle_s"] = float(settle)
         if "expected_start" in item:
             expected = item["expected_start"]
             if not isinstance(expected, dict) or set(expected) - {"x", "y", "tolerance_m", "timeout_s"}:
@@ -82,9 +89,24 @@ def load_config(path):
         raise ValueError("telemetry.collision_mode must be heartbeat or event")
     presence_age = _positive(telemetry.get("collision_publisher_check_max_age_s", 10.0),
                              "telemetry.collision_publisher_check_max_age_s")
+    external_stack = document.get("external_stack")
+    integration = None
+    if external_stack is not None:
+        if not isinstance(external_stack, dict) or set(external_stack) - {"contract_file", "readiness_max_age_s"}:
+            raise ValueError("external_stack supports contract_file and readiness_max_age_s only")
+        contract_file = external_stack.get("contract_file")
+        if not isinstance(contract_file, str) or not contract_file:
+            raise ValueError("external_stack.contract_file must be a nonempty path")
+        contract_path = Path(contract_file).expanduser()
+        if not contract_path.is_absolute():
+            contract_path = path.parent / contract_path
+        integration = load_contract(contract_path)
+        integration["readiness_max_age_s"] = _positive(
+            external_stack.get("readiness_max_age_s", 10.0), "external_stack.readiness_max_age_s")
     return {
         "path": path, "document": document, "criteria": criteria, "scenarios": scenarios,
         "commands": commands, "command_timeout_s": command_timeout,
         "stop_timeout_s": stop_timeout,
         "collision_mode": collision_mode, "collision_publisher_check_max_age_s": presence_age,
+        "external_stack": integration,
     }

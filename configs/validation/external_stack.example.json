@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "simulator": "mrp",
+  "description": "User-owned stack integration template. Replace placeholder executables, scenario, goals and the entire topic contract before live use. No planner or controller is supplied.",
+  "command_timeout_s": 300.0,
+  "stop_timeout_s": 10.0,
+  "external_stack": {
+    "contract_file": "../../examples/external_stack/ros1.contract.json",
+    "readiness_max_age_s": 10.0
+  },
+  "telemetry": {
+    "collision_mode": "heartbeat",
+    "collision_publisher_check_max_age_s": 10.0
+  },
+  "criteria": {
+    "goal_x": 10.0,
+    "goal_y": 0.0,
+    "goal_radius_m": 2.0,
+    "goal_speed_max_mps": 0.5,
+    "goal_hold_s": 1.0,
+    "departure_speed_mps": 0.2777777778,
+    "stop_speed_mps": 0.2777777778,
+    "continuous_stop_s": 20.0,
+    "drive_timeout_s": 60.0,
+    "departure_timeout_s": 30.0,
+    "max_sample_gap_s": 2.0
+  },
+  "commands": {
+    "load": [],
+    "stack": [["python3", "/ABSOLUTE/PATH/TO/your_stack.py"]],
+    "prepare": [
+      ["python3", "/ABSOLUTE/PATH/TO/your_route_request.py", "--goal-x", "{goal_x}", "--goal-y", "{goal_y}"],
+      ["python3", "-m", "morai_reliable.validation.stack_probe", "--contract", "{stack_contract}", "--output", "{stack_readiness_file}", "--run-token", "{stack_run_token}", "--case-id", "{case_id}", "--host", "127.0.0.1", "--port", "9090", "--timeout", "240"]
+    ],
+    "start": [["python3", "/ABSOLUTE/PATH/TO/your_controller.py"]],
+    "stop": [],
+    "record": []
+  },
+  "scenarios": [
+    {
+      "id": "replace_with_reviewed_scene",
+      "simulator_name": "REPLACE_WITH_YOUR_INSTALLED_SCENARIO",
+      "load_network": true,
+      "load_settle_s": 4.0
+    }
+  ]
+}

@@ -17,7 +17,8 @@
   ],
   "randomization": [],
   "capture": {
-    "settle_s": 1.0,
+    "load_network": true,
+    "settle_s": 4.0,
     "warmup_captures": 1,
     "timeout_s": 120.0,
     "stable_s": 0.6,

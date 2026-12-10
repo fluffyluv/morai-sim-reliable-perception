@@ -1,7 +1,9 @@
 {
   "verification_date": "2026-12-11",
   "implementation_revision": "66158ccc1215c4160cfe43a426c45511820facfe",
-  "scope": "Public extraction software checks, not repeated paper metrics or a new connected MORAI driving experiment.",
+  "scope": "Historical extraction record for its implementation_revision; subsequent connected and interface checks are separately linked below, not repeated paper metrics.",
+  "subsequent_connected_checks": "mrp_connected_verification.json",
+  "subsequent_interface_checks": "interface_verification.json",
   "cpu": {
     "isolated_python": "3.8",
     "tests_passed": 107,
@@ -45,8 +47,8 @@
   },
   "native_mrp_evidence": "mrp_native_contract_verification.json",
   "gpu_evidence": "../integrations/bevfusion/VERIFICATION.json",
-  "not_verified": [
-    "fresh_licensed_mrp_connected_capture",
+  "not_verified_at_recorded_revision": [
+    "object_bearing_fresh_licensed_mrp_capture_and_projection",
     "fresh_mrp_closed_loop_drive",
     "complete_clean_gpu_docker_build",
     "public_extraction_camera_tensorrt_engine_build",

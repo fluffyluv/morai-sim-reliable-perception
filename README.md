@@ -1,8 +1,8 @@
 # MORAI Sim Reliable Perception
 
-**Simulation data capture, a BEVFusion reference model, and closed-loop validation tools.**
+**A framework for simulation data capture, BEVFusion development, and closed-loop validation with your own driving stack.**
 
-[Getting started](docs/QUICKSTART.md) | [Dataset capture](docs/DATASET.md) | [BEVFusion](docs/BEVFUSION.md) | [Validator](docs/VALIDATION.md) | [Tested scope](docs/TESTING.md)
+[Getting started](docs/QUICKSTART.md) | [Dataset capture](docs/DATASET.md) | [BEVFusion](docs/BEVFUSION.md) | [Your stack](docs/STACK_INTERFACE.md) | [Tested scope](docs/TESTING.md)
 
 Companion materials for **Reliable Camera–LiDAR Perception via Simulation-Based Data Generation and Closed-Loop Validation**.
 
@@ -16,8 +16,9 @@ Manuscript submitted to KRoC 2027. This repository does not claim acceptance or 
 - Export native captures, derive BEVFusion training inputs with explicit sensor calibration, train or evaluate the included reference configuration, and run offline inference.
 - Run configurable validation campaigns against your own driving stack, with scenario loading, departure/goal/stop/collision criteria, owned-process cleanup, and JSON/CSV evidence.
 
-The public tools target **MRP, the personal simulator build** (reference: `26.R1.H3`). The paper's experiments used competition **MR** (`25.S4.MolitCamp03`). The MRP tool extraction is not a claim that those paper experiments were repeated in MRP. In particular, MRP uses raw Ego heading with **0° correction**, not the historical MR −1.347° correction.
+The paper's experiments used competition **MR `25.S4.MolitCamp03`**. The public capture/validation core has been ported to personal **MRP `26.R1.H3`**, with matching message definitions and native-file handling. Newly connected three-scene capture, native geometry/export, offline GPU inference, persistent two-request inference and a read-only telemetry probe have been checked; the [port and verification record](docs/MRP_PORT.md) separates these from unverified live driving and from the historical paper results. MRP uses raw Ego heading with **0° correction**, not the historical MR −1.347° correction.
 
+This is an integration framework, **not a turnkey autonomous-driving stack**.
 You need your own MORAI license and installed simulator. Simulator executables, vendor maps, asset catalogs, the full Autoware stack, datasets and weights are not bundled. The dataset collector can run without a planner; live closed-loop validation requires your own stack commands. Start with a user-reviewed layout and a one-scene capture before a large campaign.
 
 This is an alpha source release under [Apache-2.0](LICENSE), with upstream
@@ -43,6 +44,53 @@ The replay contains **synthetic test traces**, including intentional collision a
 For live MRP, install `.[simulator]`, start a matching ROS1 rosbridge server, and follow [the simulator setup](docs/QUICKSTART.md#connect-mrp). A transport-only Docker recipe is provided, so the framework itself does not require installing ROS in its Python environment. Python 3.8+ is supported for the core; the BEVFusion integration uses its own pinned GPU environment.
 
 The release is **alpha**. Offline software, ROS transport with a synthetic simulator peer, and GPU model smoke tests are tracked separately from licensed MRP connected tests in [the verification record](docs/TESTING.md). Check that record before treating a path as validated.
+
+## Bring your own planning and control
+
+The framework owns scenario/capture orchestration, evaluation rules and evidence.
+Your stack owns live sensor transport, localization, tracking/prediction,
+planning and control, and connects its chosen online detector.
+Connect it through explicit start, readiness/route, controller and stop commands;
+you do not need to fork the evaluator or adopt the historical competition stack.
+The included BEVFusion integration is a detector reference, not a complete live
+ROS perception node. [The integration guide](docs/STACK_INTERFACE.md) explains that
+boundary and the first low-speed test.
+
+A separate [3D detection payload contract](docs/PERCEPTION_INTERFACE.md) makes
+class names, geometric-center boxes, frames and timestamp provenance explicit
+for adapters. The included [model-once stdio adapter](docs/BEVFUSION.md#7-persistent-single-frame-stdio-adapter)
+accepts explicit four-camera/LiDAR bundles and returns those packets without
+reloading the model per frame. An offline output converter is also included.
+Neither supplies live sensor synchronization, a ROS publisher or planner-message
+conversion; those remain your adapter's responsibility.
+
+```mermaid
+flowchart LR
+    S["MORAI MRP<br/>your licensed installation"] --> D["Capture and export<br/>included"]
+    D --> M["BEVFusion train / infer<br/>included"]
+    S --> B["Sensor / localization adapters<br/>user supplied"]
+    B --> M
+    B --> T
+    M --> T["Tracking / prediction,<br/>planning and control<br/>user supplied"]
+    T --> S
+    V["Validator<br/>included"] -. "scenario / lifecycle" .-> S
+    V -. "launch / readiness / stop" .-> T
+    V --> E["JSON, CSV and logs<br/>included"]
+```
+
+The live arrows show integration boundaries, not a tested autonomous loop.
+Native capture/offline inference and the read-only MRP telemetry probe have
+separate evidence; sensor-to-model-to-planner delivery still requires your
+adapter and a supervised driving test.
+
+Integration details vary between simulator builds and robotics workspaces. Use
+the [troubleshooting and AI-agent handoff guide](docs/INTEGRATION_HELP.md) to
+isolate a problem, adapt your own wrapper or open a reproducible issue. There is
+no assumption that an AI agent can diagnose an undocumented setup without logs,
+and no need to publish credentials, licensed assets or a whole bag to ask for help.
+
+Remaining reference work is tracked openly: [online sensor/stack adapter](https://github.com/fluffyluv/morai-sim-reliable-perception/issues/3)
+and [clean GPU build qualification](https://github.com/fluffyluv/morai-sim-reliable-perception/issues/4).
 
 ## Development workflow
 

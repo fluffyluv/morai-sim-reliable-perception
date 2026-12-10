@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "verification_date": "2026-12-10",
+  "simulator": "MRP",
+  "reference_build": "26.R1.H3",
+  "historical_competition_build": "25.S4.MolitCamp03",
+  "scope": "New licensed static scene capture, native geometry/export, offline GPU inference and read-only telemetry checks; not a paper experiment rerun or a closed-loop drive.",
+  "setup": {
+    "map": "R_KR_PR_K-city_2025",
+    "ego_vehicle": "Ioniq5",
+    "transport": "ROS1 rosbridge for commands and telemetry; native SaveSensorData files",
+    "heading_correction_deg": 0.0,
+    "network": "Operator-loaded full same-build ROS profile",
+    "controller_started": false
+  },
+  "background_capture": {
+    "status": "passed",
+    "warmup_saves": 1,
+    "accepted_saves": 1,
+    "fresh_park_verified_before_and_after": true,
+    "each_frame": {
+      "camera_png_count": 4,
+      "native_image_dimensions": [[1280, 720], [640, 480], [640, 480], [1280, 720]],
+      "lidar_points": 19200,
+      "lidar_format": "little-endian float32 XYZI",
+      "native_gt_components": 0,
+      "empty_annotations_expected": true,
+      "copied_native_files_including_auxiliary_images": 21
+    },
+    "accepted_lidar_sha256": "bcfb974b03409e5053355bd2b2dc427ad9866b6c1a68144956b61882844ca5a4",
+    "source_files_deleted_or_modified": false
+  },
+  "read_only_interface_probe": {
+    "status": "passed",
+    "interface": "morai-rp.external-stack/v1",
+    "observed_channels": [
+      {"topic": "/Ego_topic", "type": "morai_msgs/EgoVehicleStatus", "header_frame_id": "MoraiInfo"},
+      {"topic": "/CollisionData", "type": "morai_msgs/CollisionData", "header_frame_id": "CollisionData"}
+    ],
+    "freshness_basis": "local_receipt_monotonic",
+    "commands_or_controls_sent_by_probe": false,
+    "limitation": "Telemetry observation only, not readiness of an online detector, planner or controller.",
+    "integration_fix": "Normalize roslibpy Mapping responses before JSON serialization; covered by a realistic Mapping regression."
+  },
+  "object_bearing_campaign": {
+    "status": "passed",
+    "scenes": [
+      {"kind": "vehicle", "native_gt_components": 1},
+      {"kind": "pedestrians", "native_gt_components": 6},
+      {"kind": "mixed_vehicle_pedestrian_obstacle", "native_gt_components": 3}
+    ],
+    "scene_count": 3,
+    "warmup_saves": 3,
+    "accepted_saves": 3,
+    "native_cameras_per_frame": 4,
+    "native_xyzi_points_per_frame": 19200,
+    "network_policy": "Same-build full Ego interface list, UNIQUEID 0, 23 entries; no Simulator entry in generated sidecars",
+    "load_network": true,
+    "settle_s_before_post_load_checks": 4.0,
+    "park_verified_before_each_load_and_after_capture": true,
+    "shutdown_park_verified": true,
+    "controller_started": false,
+    "inputs": "New parked derivatives of user-owned same-build saved layouts; source layouts and vendor profiles were unchanged and are not redistributed.",
+    "scope": "Three reviewed stationary examples, not a large randomized campaign or coverage benchmark."
+  },
+  "final_collector_regression": {
+    "status": "passed",
+    "scene_count": 3,
+    "new_post_settle_ego_and_expected_pose_receipts": 3,
+    "object_count_diagnostics_recorded_not_used_as_a_gate": true,
+    "accepted_native_saves": 3,
+    "shutdown_park_verified": true,
+    "shutdown_speed_mps": 0.0000342327077226743,
+    "capture_source_sha256": "6aef65bd05e6264bf2a77b1197ba8bf1cfea8794b5bb0257182c653815d58e7f",
+    "note": "Repeat of the same three static layout types with the final lifecycle code, not additional scene diversity or closed-loop trials."
+  },
+  "new_native_projection": {
+    "status": "passed",
+    "method": "Transform native LiDAR 8Points with the public sensor-derived lidar2cam and pinhole matrices; match same-parent native camera BBox3D corners. Derived upright training boxes are not used for this coordinate check.",
+    "scenes": 3,
+    "matched_corners": 136,
+    "maximum_optical_corner_distance_m": 0.002272249338364203,
+    "maximum_screen_corner_distance_px": 0.31646138419500197,
+    "scope": "Native coordinate consistency for the inspected loaded sensor profile, not detector AP, visibility or physical calibration for other sensors."
+  },
+  "new_capture_export_and_offline_inference": {
+    "status": "passed",
+    "frames": 3,
+    "steps": ["native capture and integrity/actor checks", "calibration from loaded sensor JSON", "native export", "Q90 JPEG and unit-intensity XYZI conversion", "BEVFusion strict checkpoint load", "GPU AMP inference", "four-camera and BEV qualitative rendering"],
+    "checkpoint_sha256": "f3ade1bf17375c061ea6c0284d636cfc647c98b745f4534cb365499e1394dba8",
+    "gpu": "NVIDIA GeForce RTX 5060 Ti 16 GB",
+    "environment": "Existing compatible development image; clean public GPU image build is not established by this execution.",
+    "public_runtime_followup": "Repeated successfully using locked public upstream Python and plugin/core, with only two matching prebuilt BEVFusion operation binaries reused; three frames, AMP, peak allocated CUDA bytes 1679941120.",
+    "timestamp_limit": "Native filename times were used only as save-group identifiers, not proven acquisition timestamps or latency measurements.",
+    "observed_limit": "A raw inference included an Ego-vehicle proposal. A user bridge must validate calibration-specific Ego removal, frames, time and stale-input behavior before passing detections to a driving stack.",
+    "scope": "Execution and qualitative inspection only; no AP or closed-loop safety claim."
+  },
+  "scenario_network_reload": {
+    "status": "initial_failure_preserved_revised_sequence_passed",
+    "scenario_pose_changed": true,
+    "full_ego_interface_count": 23,
+    "subscribers_after_reload": "SaveSensorData and ScenarioLoad absent",
+    "capture_after_reload": "Timed out with no complete new native timestamp group",
+    "exit_park_verified": true,
+    "root_cause": "Vendor-internal cause not established. Network-preserving load_network:false also failed and is not the recommended policy.",
+    "revised_sequence": "Load with the same-build full Ego sidecar and load_network:true; settle before fresh expected-pose checks and Park, then warm-up/accepted saves.",
+    "controlled_checks": "Three actor-bearing scenes succeeded with full vendor sidecars and again with Ego-only full sidecars after moving the settle interval before Park. This does not establish a need for Simulator entries.",
+    "failure_evidence_policy": "Failed runs and shutdown receipts retained privately; no silent repair, deletion or overwrite of accepted native files."
+  },
+  "not_established": [
+    "Clean public GPU image build on a new machine",
+    "Live sensor-to-model-to-planner delivery",
+    "Closed-loop driving success or safety",
+    "Cross-build AP or paper result reproduction"
+  ]
+}

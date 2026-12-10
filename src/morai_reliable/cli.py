@@ -24,11 +24,13 @@ def parser():
     doctor = sub.add_parser('doctor', help='Inspect configuration; --live checks fresh MRP telemetry without control commands')
     doctor.add_argument('--config', required=True)
     doctor.add_argument('--live', action='store_true')
-    network = sub.add_parser('prepare-network', help='Derive an MRP-only profile from a same-build user-saved network')
+    network = sub.add_parser('prepare-network', help='Repoint capture topics in a same-build user-saved network, preserving other interfaces')
     network.add_argument('--template', required=True)
     network.add_argument('--output', required=True)
     network.add_argument('--host', default='127.0.0.1')
     network.add_argument('--port', type=int, default=9090)
+    network.add_argument('--minimal', action='store_true',
+                         help='Experimental sparse profile; removes other interfaces and Simulator rows (not validated in MRP 26.R1.H3)')
     dataset = sub.add_parser('dataset', help='Generate, capture and export native sensor scenes')
     ds = dataset.add_subparsers(dest='dataset_command', required=True)
     generate = ds.add_parser('generate')
@@ -79,7 +81,11 @@ def main(argv=None):
             _print(report)
         elif args.command == 'prepare-network':
             from .simulator.network import prepare_network
-            _print({'network': str(prepare_network(args.template, args.output, args.host, args.port))})
+            _print({'network': str(prepare_network(args.template, args.output, args.host, args.port,
+                                                   minimal=args.minimal)),
+                    'profile_mode': 'experimental_minimal' if args.minimal else 'preserve_vendor_layout',
+                    'note': ('File preparation does not contact MORAI. Review before Load/Connect; '
+                             'non-capture interfaces are preserved in the default mode.')})
         elif args.command == 'dataset':
             from .dataset import generate_campaign, capture_campaign, export_frames, convert_sensor_config
             if args.dataset_command == 'generate':

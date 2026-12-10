@@ -30,6 +30,6 @@
     "record": []
   },
   "scenarios": [
-    {"id": "my_mrp_scene", "simulator_name": "REPLACE_WITH_YOUR_INSTALLED_SCENARIO", "load_network": true}
+    {"id": "my_mrp_scene", "simulator_name": "REPLACE_WITH_YOUR_INSTALLED_SCENARIO", "load_network": true, "load_settle_s": 4.0}
   ]
 }
