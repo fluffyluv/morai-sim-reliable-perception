@@ -158,6 +158,11 @@ public example does not guess a radius or use a generic vehicle dimension.
 [`configs/perception/online.example.json`](../configs/perception/online.example.json)
 contains the `online_policy` subsection. Its defaults are:
 
+This is a policy-helper example, not a complete runner config. For execution
+use `live.example.json`: its `online_policy` contains only `ego_filter`, and
+expiry is configured separately as `output.max_receipt_age_s`. The runner does
+not infer a same-clock acquisition-age mapping from the helper's optional field.
+
 - `max_receipt_age_s: 0.5`: an editable input-to-publication expiry example, not
   a guaranteed inference latency or a universal safe driving limit.
 - `max_acquisition_age_s: null`: no cross-clock acquisition-age subtraction.
