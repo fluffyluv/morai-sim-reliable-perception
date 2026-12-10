@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "simulator": "mrp",
+  "description": "Copy and edit before using with your own MRP scene and autonomous driving stack. No full stack is bundled.",
+  "command_timeout_s": 60.0,
+  "stop_timeout_s": 10.0,
+  "telemetry": {
+    "collision_mode": "heartbeat",
+    "collision_publisher_check_max_age_s": 10.0
+  },
+  "criteria": {
+    "goal_x": 10.0,
+    "goal_y": 0.0,
+    "goal_radius_m": 2.0,
+    "goal_speed_max_mps": 0.5,
+    "goal_hold_s": 1.0,
+    "departure_speed_mps": 0.2777777778,
+    "stop_speed_mps": 0.2777777778,
+    "continuous_stop_s": 20.0,
+    "drive_timeout_s": 60.0,
+    "departure_timeout_s": 30.0,
+    "max_sample_gap_s": 2.0
+  },
+  "commands": {
+    "load": [],
+    "stack": [],
+    "prepare": [],
+    "start": [],
+    "stop": [],
+    "record": []
+  },
+  "scenarios": [
+    {"id": "my_mrp_scene", "simulator_name": "REPLACE_WITH_YOUR_INSTALLED_SCENARIO", "load_network": true}
+  ]
+}

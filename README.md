@@ -1,23 +1,50 @@
-# Reliable Camera–LiDAR Perception in MORAI
+# MORAI Sim Reliable Perception
+
+**Simulation data capture, a BEVFusion reference model, and closed-loop validation tools.**
+
+[Getting started](docs/QUICKSTART.md) | [Dataset capture](docs/DATASET.md) | [BEVFusion](docs/BEVFUSION.md) | [Validator](docs/VALIDATION.md) | [Tested scope](docs/TESTING.md)
 
 Companion materials for **Reliable Camera–LiDAR Perception via Simulation-Based Data Generation and Closed-Loop Validation**.
 
 **Sangwoo Joo**, Department of Software and Computer Engineering, Ajou University
 
-Manuscript submitted to KRoC 2027.
+Manuscript submitted to KRoC 2027. This repository does not claim acceptance or publication.
 
-## MRP implementation preview
+## What you can run
 
-The [MRP framework preview](https://github.com/fluffyluv/morai-sim-reliable-perception/tree/framework/mrp-public-release)
-adds native data capture/export, Sensor JSON calibration, an optional BEVFusion
-training/inference reference and own-stack validation tools.
-[Start with the setup guide](https://github.com/fluffyluv/morai-sim-reliable-perception/blob/framework/mrp-public-release/docs/QUICKSTART.md)
-or inspect [verification boundaries](https://github.com/fluffyluv/morai-sim-reliable-perception/blob/framework/mrp-public-release/docs/TESTING.md).
+- Generate scenario variants from your own MRP-saved layouts, collect native camera/LiDAR/GT snapshots, check their integrity, and resume interrupted campaigns without overwriting accepted frames.
+- Export native captures, derive BEVFusion training inputs with explicit sensor calibration, train or evaluate the included reference configuration, and run offline inference.
+- Run configurable validation campaigns against your own driving stack, with scenario loading, departure/goal/stop/collision criteria, owned-process cleanup, and JSON/CSV evidence.
 
-This is an alpha preview, not a validated turnkey competition stack. General
-code-license selection is pending, and data/weights remain request-based.
-The implementation targets personal **MRP**; the historical **MR** results below
-have not been re-established in a fresh MRP session.
+The public tools target **MRP, the personal simulator build** (reference: `26.R1.H3`). The paper's experiments used competition **MR** (`25.S4.MolitCamp03`). The MRP tool extraction is not a claim that those paper experiments were repeated in MRP. In particular, MRP uses raw Ego heading with **0° correction**, not the historical MR −1.347° correction.
+
+You need your own MORAI license and installed simulator. Simulator executables, vendor maps, asset catalogs, the full Autoware stack, datasets and weights are not bundled. The dataset collector can run without a planner; live closed-loop validation requires your own stack commands. Start with a user-reviewed layout and a one-scene capture before a large campaign.
+
+This is an alpha source release under [Apache-2.0](LICENSE), with upstream
+licenses and attribution retained. See [the permission boundaries](THIRD_PARTY_NOTICES.md).
+Datasets, weights, captures, figures and videos are not automatically covered
+by the code license; dataset/model access remains separately approved by the author.
+
+## Quick start without a simulator
+
+```bash
+git clone https://github.com/fluffyluv/morai-sim-reliable-perception.git
+cd morai-sim-reliable-perception
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -e '.[test,export]'
+python -m pytest -q
+morai-rp validate --config configs/validation/replay.json --output work/replay
+```
+
+The replay contains **synthetic test traces**, including intentional collision and standstill failures. It writes `work/replay/summary.csv` and per-case evidence; exit code 1 is expected for this mixed campaign. It is a software smoke test, not a driving-success benchmark. Use a new output directory for another run.
+
+For live MRP, install `.[simulator]`, start a matching ROS1 rosbridge server, and follow [the simulator setup](docs/QUICKSTART.md#connect-mrp). A transport-only Docker recipe is provided, so the framework itself does not require installing ROS in its Python environment. Python 3.8+ is supported for the core; the BEVFusion integration uses its own pinned GPU environment.
+
+The release is **alpha**. Offline software, ROS transport with a synthetic simulator peer, and GPU model smoke tests are tracked separately from licensed MRP connected tests in [the verification record](docs/TESTING.md). Check that record before treating a path as validated.
+
+## Development workflow
 
 An object can be detected yet still disturb planning through intermittent misses, identity changes, or spurious motion. We address training coverage and temporal consistency together. Broad coverage of anticipated competition objects and viewing conditions requires many diverse scenes, so we automated MORAI scenario loading, multi-sensor capture, and collection checks. Tracking and prediction policies address residual output instability, while closed-loop failure inspection guides further data and module revisions.
 
@@ -56,7 +83,7 @@ Detection uses center-distance AP averaged over 0.5, 1, 2, and 4 m gates. Proces
 
 The camera views are raw images. In RViz, green boxes are detections, blue represents tracking/prediction, light green marks route lanelets, bright green is the ego trajectory, and magenta is reference GT. This is a qualitative recorded example, not a measurement of temporal alignment.
 
-[Watch the short highway preview](media/highway_preview.gif) or [view the larger still](media/highway_poster.jpg). The animation is an excerpt from an October 26 development recording, with the original camera and BEV panes cropped and rearranged. It illustrates perception outputs in a running stack, not a controlled before/after driving experiment. [Recording details](media/README.md).
+[Watch the short highway preview](media/highway_preview.gif) or [view the larger still](media/highway_poster.jpg). The animation is an excerpt from an October 26 MR development recording, with the original camera and BEV panes cropped and rearranged. It illustrates perception outputs in a running stack, not a new MRP test or a controlled before/after driving experiment. [Recording details](media/README.md).
 
 ## Closed-loop failure inspection
 
@@ -68,7 +95,7 @@ The inspected cases include stationary objects with apparent motion, identity fr
 
 The dataset and trained weights are **not public downloads**. To request access, email **[fluffyluv.huwa@gmail.com](mailto:fluffyluv.huwa@gmail.com)** with your affiliation, intended use, and the materials you need. Access and applicable sharing conditions are discussed individually before files are provided. See [dataset and weight access](docs/DATA_AND_WEIGHTS.md).
 
-This release preparation contains the overview, compact result tables, and demonstration assets. Implementation snapshots are being reviewed separately; this is not a standalone competition stack. Simulator executables, licensed assets, maps, raw bags, and model binaries are not included.
+The source distribution contains the independent collection/validation core and the BEVFusion reference integration. It is not the full competition driving stack. See [release boundaries](docs/RELEASE_SCOPE.md) and the [data/model distribution plan](docs/DISTRIBUTION.md).
 
 ## Inspect the results
 

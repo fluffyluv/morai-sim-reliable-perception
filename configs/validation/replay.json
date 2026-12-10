@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "simulator": "mrp",
+  "description": "CPU-only synthetic telemetry regression. No MORAI, ROS, GPU, or vehicle commands.",
+  "criteria": {
+    "goal_x": 10.0,
+    "goal_y": 0.0,
+    "goal_radius_m": 0.5,
+    "goal_speed_max_mps": 0.5,
+    "goal_hold_s": 1.0,
+    "departure_speed_mps": 0.2777777778,
+    "stop_speed_mps": 0.2777777778,
+    "continuous_stop_s": 20.0,
+    "drive_timeout_s": 60.0,
+    "departure_timeout_s": 30.0,
+    "max_sample_gap_s": 2.0
+  },
+  "scenarios": [
+    {"id": "goal_success", "telemetry_file": "fixtures/goal_success.jsonl"},
+    {"id": "collision", "telemetry_file": "fixtures/collision.jsonl"},
+    {"id": "continuous_standstill", "telemetry_file": "fixtures/continuous_standstill.jsonl"},
+    {"id": "incomplete_trace", "telemetry_file": "fixtures/incomplete_trace.jsonl"}
+  ]
+}

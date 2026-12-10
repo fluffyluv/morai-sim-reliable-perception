@@ -1,0 +1,8 @@
+ARG BASE_IMAGE=morai-reliable-bevfusion:cu128
+FROM ${BASE_IMAGE}
+COPY integrations/bevfusion/requirements-tensorrt.txt /opt/requirements-tensorrt.txt
+RUN python -m pip install --no-deps --timeout 30 --retries 2 \
+      --extra-index-url https://pypi.nvidia.com --only-binary=tensorrt-cu12-libs \
+      -r /opt/requirements-tensorrt.txt \
+    && python -c "import torch,onnx,tensorrt; assert torch.__version__.split('+')[0]=='2.7.1'; assert onnx.__version__=='1.16.0'; assert tensorrt.__version__=='10.13.3.9'"
+CMD ["python", "export_camera.py", "--help"]

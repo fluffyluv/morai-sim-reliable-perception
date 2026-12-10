@@ -1,0 +1,5 @@
+# Optional derivative image only. Never replace the training Torch/CUDA stack.
+onnx==1.16.0
+tensorrt-cu12==10.13.3.9
+tensorrt-cu12-bindings==10.13.3.9
+tensorrt-cu12-libs==10.13.3.9

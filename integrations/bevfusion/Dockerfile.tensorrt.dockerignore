@@ -1,0 +1,4 @@
+**
+!integrations/
+!integrations/bevfusion/
+!integrations/bevfusion/requirements-tensorrt.txt

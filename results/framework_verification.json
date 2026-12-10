@@ -1,0 +1,55 @@
+{
+  "verification_date": "2026-12-11",
+  "implementation_revision": "66158ccc1215c4160cfe43a426c45511820facfe",
+  "scope": "Public extraction software checks, not repeated paper metrics or a new connected MORAI driving experiment.",
+  "cpu": {
+    "isolated_python": "3.8",
+    "tests_passed": 107,
+    "pip_check_passed": true,
+    "github_actions_python": ["3.8", "3.11"],
+    "github_actions_passed": true,
+    "source_and_private_payload_audits_passed": true,
+    "additional_minimal_python310_container": {
+      "tests_passed_before_new_font_regression_test": 106,
+      "pip_check_passed": true,
+      "live_dependencies_imported": true,
+      "no_system_fonts_required": true
+    }
+  },
+  "package": {
+    "sdist_and_wheel_built": true,
+    "wheel_installed_outside_checkout": true,
+    "core_wheel_sha256": "f2abea7e2c08bf199ef75941f08b8f51fc0922d8b3a4012bb902b1f63ffcb781",
+    "wheel_is_not_distributed": true,
+    "configs_and_gpu_integration_are_in_git_checkout": true
+  },
+  "ros_transport": {
+    "clean_transport_docker_build_passed": true,
+    "observed_local_image_id": "sha256:986124e97ee516873086752103bbf2ab5b2c39a52942a318c9e2e488af570319",
+    "observed_local_image_bytes": 2415732289,
+    "official_morai_msgs_commit": "ccbf951bd9cc5ea44304e2ebdba242e0850387c3",
+    "CtrlCmd_md5": "b36ceb480d187645a32b95c2be82bf56",
+    "MoraiEventCmdSrv_md5": "12515282709d0774401eb06049aedb82",
+    "real_rosbridge_synthetic_publisher_load_park_save_export_passed": true,
+    "wheel_client_synthetic_capture_export_passed": true,
+    "synthetic_fixture_is_not_morai": true
+  },
+  "offline_generation_scale": {
+    "synthetic_scenario_count": 30750,
+    "scenario_and_sidecar_files": 61500,
+    "generation_seconds_tmpfs": 9.573190136001358,
+    "checksum_verification_seconds_tmpfs": 3.0969993190010427,
+    "simulator_connected": false,
+    "sensors_captured": 0,
+    "acquisition_speed_or_training_diversity_claim": false
+  },
+  "native_mrp_evidence": "mrp_native_contract_verification.json",
+  "gpu_evidence": "../integrations/bevfusion/VERIFICATION.json",
+  "not_verified": [
+    "fresh_licensed_mrp_connected_capture",
+    "fresh_mrp_closed_loop_drive",
+    "complete_clean_gpu_docker_build",
+    "public_extraction_camera_tensorrt_engine_build",
+    "multi_epoch_training_convergence_or_reproduced_paper_ap"
+  ]
+}

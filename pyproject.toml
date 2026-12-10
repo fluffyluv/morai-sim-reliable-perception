@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=61,<76", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "morai-reliable-perception"
+version = "0.1.0"
+description = "MRP scenario capture and closed-loop validation tools for perception development"
+readme = "README.md"
+license = {file = "LICENSE"}
+requires-python = ">=3.8"
+authors = [{name = "Sangwoo Joo", email = "fluffyluv.huwa@gmail.com"}]
+dependencies = []
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.optional-dependencies]
+simulator = ["roslibpy==1.8.1", "Twisted[tls]==24.11.0"]
+export = ["numpy>=1.20,<2", "Pillow>=9,<11"]
+test = ["pytest>=7,<9"]
+
+[project.scripts]
+morai-rp = "morai_reliable.cli:main"
+
+[project.urls]
+Repository = "https://github.com/fluffyluv/morai-sim-reliable-perception"
+Issues = "https://github.com/fluffyluv/morai-sim-reliable-perception/issues"
+
+[tool.setuptools]
+license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

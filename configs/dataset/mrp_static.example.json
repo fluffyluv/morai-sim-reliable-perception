@@ -1,0 +1,37 @@
+{
+  "simulator": "MRP",
+  "map_name": "REPLACE_WITH_YOUR_MRP_MAP_NAME",
+  "seed": 42,
+  "environment": {"weather": "sunny", "time_hour": 13},
+  "prefix": "mrp_dataset",
+  "network_template": "../../local/mrp_ego_ros.json",
+  "scenes_per_template": 1,
+  "templates": [
+    {
+      "id": "manually_reviewed_layout_a",
+      "path": "../../local/mrp_layout_a.json",
+      "split": "train",
+      "allow_empty_annotations": false,
+      "actor_metadata": {}
+    }
+  ],
+  "randomization": [],
+  "capture": {
+    "settle_s": 1.0,
+    "warmup_captures": 1,
+    "timeout_s": 120.0,
+    "stable_s": 0.6,
+    "pose_timeout_s": 20.0,
+    "pose_tolerance_m": 1.0,
+    "park_timeout_s": 10.0,
+    "required_patterns": [
+      "CAMERA_1/{capture}_Intensity.png",
+      "CAMERA_2/{capture}_Intensity.png",
+      "CAMERA_3/{capture}_Intensity.png",
+      "CAMERA_4/{capture}_Intensity.png",
+      "LIDAR_5/{capture}_Intensity.bin",
+      "LIDAR_5/{capture}_Instance.txt",
+      "LIDAR_5/{capture}_Instance_8Points.txt"
+    ]
+  }
+}

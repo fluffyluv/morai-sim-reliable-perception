@@ -1,0 +1,389 @@
+{
+  "measurement_date": "2026-12-11",
+  "scope": "Ten historical training export roots, not a new canonical packaged dataset. Counts include native nonRGB/GT/provenance and metadata. No compression or upload performed. Symlink files counted by targetsize; directory symlinks not traversed. Proposed training payload is filename-selected JPEG+nativeIntensity+native3DGT+infos/calibration, not yet a packaged/revalidated dataset.",
+  "cohorts": [
+    {
+      "cohort": "Sunny11",
+      "exists": true,
+      "file_count": 187847,
+      "symlink_files": 0,
+      "logical_bytes": 10592561577,
+      "unique_inode_logical_bytes_within_cohort": 10592561577,
+      "suffix_file_counts": {
+        ".json": 54181,
+        ".jsonl": 1,
+        ".pkl": 3,
+        ".png": 59990,
+        ".txt": 38672,
+        ".bin": 15000,
+        ".jpg": 20000
+      },
+      "suffix_logical_bytes": {
+        ".json": 3194832413,
+        ".jsonl": 59055387,
+        ".pkl": 17021264,
+        ".png": 1081205677,
+        ".txt": 15763477,
+        ".bin": 4608000000,
+        ".jpg": 1616683359
+      },
+      "proposed_training_payload_bytes": {
+        "native_3d_gt": 5811777,
+        "lidar_xyzi": 1536000000,
+        "rgb_jpeg": 1616683359,
+        "training_infos_and_calibration": 17029235
+      },
+      "proposed_training_payload_file_counts": {
+        "native_3d_gt": 10000,
+        "lidar_xyzi": 5000,
+        "rgb_jpeg": 20000,
+        "training_infos_and_calibration": 4
+      }
+    },
+    {
+      "cohort": "Sunny13",
+      "exists": true,
+      "file_count": 184052,
+      "symlink_files": 0,
+      "logical_bytes": 10518942775,
+      "unique_inode_logical_bytes_within_cohort": 10518942775,
+      "suffix_file_counts": {
+        ".json": 50386,
+        ".jsonl": 1,
+        ".pkl": 3,
+        ".png": 59988,
+        ".txt": 38674,
+        ".bin": 15000,
+        ".jpg": 20000
+      },
+      "suffix_logical_bytes": {
+        ".json": 3108186314,
+        ".jsonl": 59121873,
+        ".pkl": 16846958,
+        ".png": 1081313898,
+        ".txt": 15763687,
+        ".bin": 4608000000,
+        ".jpg": 1629710045
+      },
+      "proposed_training_payload_bytes": {
+        "native_3d_gt": 5794443,
+        "lidar_xyzi": 1536000000,
+        "rgb_jpeg": 1629710045,
+        "training_infos_and_calibration": 16854929
+      },
+      "proposed_training_payload_file_counts": {
+        "native_3d_gt": 10000,
+        "lidar_xyzi": 5000,
+        "rgb_jpeg": 20000,
+        "training_infos_and_calibration": 4
+      }
+    },
+    {
+      "cohort": "Sunny15",
+      "exists": true,
+      "file_count": 187766,
+      "symlink_files": 0,
+      "logical_bytes": 10461676681,
+      "unique_inode_logical_bytes_within_cohort": 10461676681,
+      "suffix_file_counts": {
+        ".json": 54100,
+        ".jsonl": 1,
+        ".pkl": 3,
+        ".txt": 38666,
+        ".png": 59996,
+        ".bin": 15000,
+        ".jpg": 20000
+      },
+      "suffix_logical_bytes": {
+        ".json": 3133299175,
+        ".jsonl": 59405414,
+        ".pkl": 16975916,
+        ".txt": 15737403,
+        ".png": 1081837489,
+        ".bin": 4608000000,
+        ".jpg": 1546421284
+      },
+      "proposed_training_payload_bytes": {
+        "lidar_xyzi": 1536000000,
+        "native_3d_gt": 5804049,
+        "rgb_jpeg": 1546421284,
+        "training_infos_and_calibration": 16983887
+      },
+      "proposed_training_payload_file_counts": {
+        "lidar_xyzi": 5000,
+        "native_3d_gt": 10000,
+        "rgb_jpeg": 20000,
+        "training_infos_and_calibration": 4
+      }
+    },
+    {
+      "cohort": "Foggy11",
+      "exists": true,
+      "file_count": 187862,
+      "symlink_files": 0,
+      "logical_bytes": 10105466394,
+      "unique_inode_logical_bytes_within_cohort": 10105466394,
+      "suffix_file_counts": {
+        ".json": 54094,
+        ".jsonl": 1,
+        ".pkl": 3,
+        ".png": 59996,
+        ".txt": 38768,
+        ".bin": 15000,
+        ".jpg": 20000
+      },
+      "suffix_logical_bytes": {
+        ".json": 3157457558,
+        ".jsonl": 59549872,
+        ".pkl": 16976696,
+        ".png": 1080862629,
+        ".txt": 15799050,
+        ".bin": 4608000000,
+        ".jpg": 1166820589
+      },
+      "proposed_training_payload_bytes": {
+        "native_3d_gt": 5816541,
+        "lidar_xyzi": 1536000000,
+        "rgb_jpeg": 1166820589,
+        "training_infos_and_calibration": 16984667
+      },
+      "proposed_training_payload_file_counts": {
+        "native_3d_gt": 10000,
+        "lidar_xyzi": 5000,
+        "rgb_jpeg": 20000,
+        "training_infos_and_calibration": 4
+      }
+    },
+    {
+      "cohort": "Foggy13",
+      "exists": true,
+      "file_count": 187706,
+      "symlink_files": 0,
+      "logical_bytes": 10101425198,
+      "unique_inode_logical_bytes_within_cohort": 10101425198,
+      "suffix_file_counts": {
+        ".json": 54047,
+        ".jsonl": 1,
+        ".pkl": 3,
+        ".txt": 38684,
+        ".png": 59978,
+        ".bin": 14997,
+        ".jpg": 19996
+      },
+      "suffix_logical_bytes": {
+        ".json": 3141717594,
+        ".jsonl": 59372716,
+        ".pkl": 17023897,
+        ".txt": 15767080,
+        ".png": 1082223648,
+        ".bin": 4607078400,
+        ".jpg": 1178241863
+      },
+      "proposed_training_payload_bytes": {
+        "native_3d_gt": 5820689,
+        "lidar_xyzi": 1535692800,
+        "rgb_jpeg": 1178241863,
+        "training_infos_and_calibration": 17031868
+      },
+      "proposed_training_payload_file_counts": {
+        "native_3d_gt": 9998,
+        "lidar_xyzi": 4999,
+        "rgb_jpeg": 19996,
+        "training_infos_and_calibration": 4
+      }
+    },
+    {
+      "cohort": "Foggy13_replacement",
+      "exists": true,
+      "file_count": 48,
+      "symlink_files": 0,
+      "logical_bytes": 1870377,
+      "unique_inode_logical_bytes_within_cohort": 1870377,
+      "suffix_file_counts": {
+        ".json": 17,
+        ".jsonl": 1,
+        ".pkl": 3,
+        ".txt": 8,
+        ".png": 12,
+        ".bin": 3,
+        ".jpg": 4
+      },
+      "suffix_logical_bytes": {
+        ".json": 515297,
+        ".jsonl": 8495,
+        ".pkl": 5518,
+        ".txt": 1987,
+        ".png": 195256,
+        ".bin": 921600,
+        ".jpg": 222224
+      },
+      "proposed_training_payload_bytes": {
+        "native_3d_gt": 460,
+        "lidar_xyzi": 307200,
+        "rgb_jpeg": 222224,
+        "training_infos_and_calibration": 13489
+      },
+      "proposed_training_payload_file_counts": {
+        "native_3d_gt": 2,
+        "lidar_xyzi": 1,
+        "rgb_jpeg": 4,
+        "training_infos_and_calibration": 4
+      }
+    },
+    {
+      "cohort": "Foggy15",
+      "exists": true,
+      "file_count": 187836,
+      "symlink_files": 0,
+      "logical_bytes": 10095854959,
+      "unique_inode_logical_bytes_within_cohort": 10095854959,
+      "suffix_file_counts": {
+        ".json": 54112,
+        ".jsonl": 1,
+        ".pkl": 3,
+        ".png": 59996,
+        ".txt": 38724,
+        ".bin": 15000,
+        ".jpg": 20000
+      },
+      "suffix_logical_bytes": {
+        ".json": 3197368271,
+        ".jsonl": 59210869,
+        ".pkl": 16973461,
+        ".png": 1081647789,
+        ".txt": 15744546,
+        ".bin": 4608000000,
+        ".jpg": 1116910023
+      },
+      "proposed_training_payload_bytes": {
+        "lidar_xyzi": 1536000000,
+        "native_3d_gt": 5788934,
+        "rgb_jpeg": 1116910023,
+        "training_infos_and_calibration": 16981432
+      },
+      "proposed_training_payload_file_counts": {
+        "lidar_xyzi": 5000,
+        "native_3d_gt": 10000,
+        "rgb_jpeg": 20000,
+        "training_infos_and_calibration": 4
+      }
+    },
+    {
+      "cohort": "supplement_sunny11",
+      "exists": true,
+      "file_count": 9154,
+      "symlink_files": 0,
+      "logical_bytes": 489321163,
+      "unique_inode_logical_bytes_within_cohort": 489321163,
+      "suffix_file_counts": {
+        ".json": 2738,
+        ".jsonl": 1,
+        ".pkl": 3,
+        ".png": 3000,
+        ".txt": 1662,
+        ".bin": 750,
+        ".jpg": 1000
+      },
+      "suffix_logical_bytes": {
+        ".json": 120638537,
+        ".jsonl": 1809501,
+        ".pkl": 799861,
+        ".png": 53422319,
+        ".txt": 420740,
+        ".bin": 230400000,
+        ".jpg": 81830205
+      },
+      "proposed_training_payload_bytes": {
+        "native_3d_gt": 121081,
+        "lidar_xyzi": 76800000,
+        "rgb_jpeg": 81830205,
+        "training_infos_and_calibration": 807832
+      },
+      "proposed_training_payload_file_counts": {
+        "native_3d_gt": 500,
+        "lidar_xyzi": 250,
+        "rgb_jpeg": 1000,
+        "training_infos_and_calibration": 4
+      }
+    },
+    {
+      "cohort": "supplement_sunny13",
+      "exists": true,
+      "file_count": 9162,
+      "symlink_files": 0,
+      "logical_bytes": 489185400,
+      "unique_inode_logical_bytes_within_cohort": 489185400,
+      "suffix_file_counts": {
+        ".json": 2750,
+        ".jsonl": 1,
+        ".pkl": 3,
+        ".png": 3000,
+        ".txt": 1658,
+        ".bin": 750,
+        ".jpg": 1000
+      },
+      "suffix_logical_bytes": {
+        ".json": 121055728,
+        ".jsonl": 1799634,
+        ".pkl": 799809,
+        ".png": 53430922,
+        ".txt": 419627,
+        ".bin": 230400000,
+        ".jpg": 81279680
+      },
+      "proposed_training_payload_bytes": {
+        "native_3d_gt": 121040,
+        "lidar_xyzi": 76800000,
+        "rgb_jpeg": 81279680,
+        "training_infos_and_calibration": 807780
+      },
+      "proposed_training_payload_file_counts": {
+        "native_3d_gt": 500,
+        "lidar_xyzi": 250,
+        "rgb_jpeg": 1000,
+        "training_infos_and_calibration": 4
+      }
+    },
+    {
+      "cohort": "supplement_sunny15",
+      "exists": true,
+      "file_count": 9158,
+      "symlink_files": 0,
+      "logical_bytes": 485239353,
+      "unique_inode_logical_bytes_within_cohort": 485239353,
+      "suffix_file_counts": {
+        ".json": 2744,
+        ".jsonl": 1,
+        ".pkl": 3,
+        ".png": 3000,
+        ".txt": 1660,
+        ".bin": 750,
+        ".jpg": 1000
+      },
+      "suffix_logical_bytes": {
+        ".json": 121227151,
+        ".jsonl": 1801038,
+        ".pkl": 799859,
+        ".png": 53338990,
+        ".txt": 420641,
+        ".bin": 230400000,
+        ".jpg": 77251674
+      },
+      "proposed_training_payload_bytes": {
+        "native_3d_gt": 121271,
+        "lidar_xyzi": 76800000,
+        "rgb_jpeg": 77251674,
+        "training_infos_and_calibration": 807830
+      },
+      "proposed_training_payload_file_counts": {
+        "native_3d_gt": 500,
+        "lidar_xyzi": 250,
+        "rgb_jpeg": 1000,
+        "training_infos_and_calibration": 4
+      }
+    }
+  ],
+  "total_logical_bytes": 63341543877,
+  "sum_per_cohort_unique_inode_logical_bytes": 63341543877,
+  "proposed_training_payload_bytes": 18081274180
+}

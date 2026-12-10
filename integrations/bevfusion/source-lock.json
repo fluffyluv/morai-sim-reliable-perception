@@ -1,0 +1,28 @@
+{
+  "mmdetection3d": {
+    "url": "https://github.com/open-mmlab/mmdetection3d.git",
+    "commit": "fe25f7a51d36e3702f961e198894580d83c4387b",
+    "version": "1.4.0",
+    "license": "Apache-2.0",
+    "original_setup_sha256": "a8eea39bfa0eb8ee163abca4de917406b251774f2a0d8e610cd64a973a3d71e6",
+    "patched_setup_sha256": "20aff4fa6a34046da2d511cc3fbec971286dc59c85415b3f8a1849235c4158e9",
+    "public_setup_sha256": "1c6078e3a299d8139f7d5640d8c2ae54d22d08eac87269cb8613dce44d428e07",
+    "historical_team_fork_commit": "19422fb451504c6c8ff8dbab0fd48f3e4d73a113"
+  },
+  "mmcv": {
+    "url": "https://github.com/open-mmlab/mmcv.git",
+    "commit": "57c4e25e06e2d4f8a9357c84bcd24089a284dc88",
+    "version": "2.1.0",
+    "license": "Apache-2.0"
+  },
+  "historical_reference": {
+    "source_revision": "b546ddd2bab3d9a3375b47deae1eb7246f4a5afa",
+    "checkpoint": "E12_best.pth",
+    "checkpoint_bytes": 215840895,
+    "checkpoint_sha256": "f3ade1bf17375c061ea6c0284d636cfc647c98b745f4534cb365499e1394dba8",
+    "checkpoint_distributed": false,
+    "train_scenes": 26136,
+    "validation_scenes": 4614,
+    "epochs": 12
+  }
+}

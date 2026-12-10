@@ -1,0 +1,92 @@
+{
+  "verified_date": "2026-12-11",
+  "scope": "Public reference extraction smoke tests, not model accuracy or simulator driving qualification",
+  "environment": {
+    "kind": "Existing local CUDA image with prebuilt MMCV/BEVFusion extensions; public source mounted read-only",
+    "gpu": "NVIDIA GeForce RTX 5060 Ti 16 GB",
+    "python": "3.11.13",
+    "torch": "2.7.1+cu128",
+    "mmcv": "2.1.0",
+    "mmcv_source_commit": "57c4e25e06e2d4f8a9357c84bcd24089a284dc88",
+    "mmdetection3d": "1.4.0",
+    "mmengine": "0.10.7"
+  },
+  "checks": {
+    "cpu_unit_tests": {"passed": 11, "failed": 0},
+    "qualitative_renderer": {
+      "status": "passed",
+      "dependencies": "NumPy and Pillow only; no Torch or GPU",
+      "cpu_tests": 4,
+      "checks": ["known LiDAR-to-camera projection", "near-plane rejection", "sample/origin matching", "input path boundary", "four camera views and equal-scale BEV", "new PNG output without overwrite"],
+      "preserved_mrp_frame": "Rendered four captured RGB views, 19200 LiDAR points, four model predictions and three optional derived upright GT boxes to a private 1728x832 PNG",
+      "note": "Qualitative view only; no occlusion/visibility, detection accuracy or new live-session claim. Private capture images are not distributed."
+    },
+    "clean_lightweight_export_install": {
+      "status": "passed",
+      "environment": "Fresh Python 3.8 virtual environment with only Pillow 9.5.0 added",
+      "torch_installed": false,
+      "numpy_installed": false,
+      "tests_passed": 7,
+      "preserved_native_mrp_conversion": "passed"
+    },
+    "fresh_build_recipe_review": {
+      "status": "reviewed; full build still not executed",
+      "public_mmdetection3d_source_fetch": "passed",
+      "public_mmcv_source_fetch": "passed",
+      "matplotlib_python311_source_build": "explicit system FreeType/Qhull headers and setup configuration supplied; source wheel build not repeated",
+      "optional_upstream_extras": "Open3D GUI, TensorBoard, PLY and segmentation tools intentionally omitted; not required by exercised reference path"
+    },
+    "public_upstream_fetch_and_exact_arch_patch": "passed",
+    "local_plugin_import_closure": "passed",
+    "resolved_config_and_cpu_model_build": {
+      "status": "passed", "parameters": 49892589, "camera_bev_grid_xyz": [1008, 336, 1]
+    },
+    "e12_strict_state_dict_load": "All keys matched successfully",
+    "train_and_val_input_pipeline": "passed on synthetic native-export fixture",
+    "gpu_eager_inference": {
+      "status": "passed", "exit_code": 0, "frames": 1,
+      "input": "Synthetic four-view RGB images and one XYZI point; not real scene validation",
+      "amp": true, "peak_cuda_allocated_bytes": 1765867008,
+      "output_box_origin": "geometric_center", "output_box_dimensions": 7
+    },
+    "gpu_optional_parallel_head_inference": {
+      "status": "passed", "exit_code": 0, "frames": 1,
+      "parallel_camera": true, "head_sdpa": true, "head_position_cache": true,
+      "peak_cuda_allocated_bytes": 1365782016,
+      "note": "No accuracy/parity or representative memory claim from this one synthetic frame"
+    },
+    "gpu_evaluate_entry_point": "passed on one synthetic validation fixture; AP is not meaningful",
+    "preserved_native_mrp_to_gpu_inference": {
+      "status": "passed", "exit_code": 0,
+      "source": "One previously recorded MRP 26.R1.H3 native capture, not a new live session",
+      "source_capture_id": "26-08-28-07-45-34-682997",
+      "native_cameras": 4, "native_xyzi_points": 19200,
+      "native_gt_components": 3,
+      "calibration": "Derived from the matching saved MRP Sensor JSON using the public calibration converter",
+      "steps": ["read-only raw copy and hash check", "native export", "same-profile calibration", "Q90/normalized-point conversion", "actual MMDetection3D input pipeline", "strict E12 load", "GPU AMP inference", "7D JSONL export"],
+      "source_files_unchanged": true,
+      "exported_detections": 4,
+      "detection_labels": {"pedestrian": 3, "vehicle": 1},
+      "peak_cuda_allocated_bytes": 1679673856,
+      "note": "Execution only. Detection correctness/AP, new MRP live capture and closed-loop driving are not established by this one preserved frame."
+    },
+    "gpu_fresh_training_one_step": {
+      "status": "passed", "exit_code": 0, "epochs": 1, "iterations": 1,
+      "input": "Synthetic four-view RGB images, 8192 XYZI points, one synthetic animal-to-pedestrian target",
+      "batch_size": 1, "initialization": "random weights; no original checkpoint modified",
+      "finite_total_loss": 1067.8405, "logged_memory_mib": 7692,
+      "optimizer_parameter_states": 390, "minimum_optimizer_step": 1,
+      "maximum_optimizer_step": 1,
+      "checkpoint_save_and_validation": "passed"
+    }
+  },
+  "not_verified": [
+    "Clean Docker image build from public dependencies on a new machine",
+    "Optional camera TensorRT environment/export/engine build in this public extraction",
+    "Full retraining or full dataset AP reproduction",
+    "Real MRP online inference, planning/control bridge, or closed-loop driving",
+    "Physical calibration correctness for a reader's sensor profile",
+    "Representative maximum GPU memory, throughput, or latency"
+  ],
+  "storage_safety": "Original repository, raw data and reference E12 checkpoint were read-only. Temporary fixture, compiler cache and random-weight training outputs stayed in tmpfs, outside Git."
+}

@@ -1,0 +1,11 @@
+**
+!integrations/
+!integrations/bevfusion/
+!integrations/bevfusion/**
+integrations/bevfusion/upstream/
+integrations/bevfusion/mmcv-source/
+integrations/bevfusion/**/__pycache__/
+integrations/bevfusion/LOCAL_*
+integrations/bevfusion/*.pth
+integrations/bevfusion/*.engine
+integrations/bevfusion/*.plan

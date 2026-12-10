@@ -2,14 +2,38 @@
 
 The companion materials describe work led by Sangwoo Joo on simulation data construction, camera–LiDAR perception adaptation and optimization, tracking/prediction output policies, and closed-loop failure inspection. Planning and control are downstream components of the integrated team system, not claimed as the sole author's implementation.
 
-## Materials in this preparation
+## MRP implementation release
+
+Original software, configuration, scripts and accompanying software
+documentation use [Apache-2.0](../LICENSE). Upstream components retain their
+licenses and notices. This software license does not extend to datasets,
+weights, native captures, manuscript materials, or images/videos in
+`docs/figures/` and `media/`; their access and redistribution conditions are
+separate. The pip package contains the capture/validation core, not the optional
+GPU integration source; clone this repository for that integration.
 
 - Project overview and figures aligned with the submitted manuscript.
 - Compact development-result tables and their evaluation boundaries.
 - Cropped demonstration media and an offline FFmpeg build script.
+- A separately installable Python package for MRP network preparation, scenario
+  generation from user-owned templates, native sensor capture, checked export,
+  calibration conversion and stack-independent validation.
+- A pinned, optional BEVFusion reference with training, evaluation and offline
+  inference entry points, plus dependency/source notices.
 - An email-based request process for dataset files and trained weights.
 
-No raw dataset, checkpoint, TensorRT engine, bag, simulator binary, map, or full competition codebase is bundled. The larger local implementation draft has not been copied into this repository. Adding implementation sources requires checking component ownership, dependencies, and upstream notices; the tools here do not imply a blanket license for those sources.
+No raw dataset, checkpoint, TensorRT engine, bag, simulator binary, map, or full
+competition codebase is bundled. Planning/control commands in a live validator
+configuration are supplied by the user. This release does not include a complete
+online detector-to-planner bridge, Autoware distribution, or the historical
+competition tracking/prediction nodes. Paper descriptions of those components
+must not be mistaken for bundled executable modules.
+
+The current target is personal MRP 26.R1.H3 with its matching message schema.
+Historical MR competition results remain evidence for their recorded revisions,
+not claims that a new MRP run reproduces their scores. Read
+[the test boundaries](TESTING.md) before treating this as a turnkey system.
+See [third-party notices](../THIRD_PARTY_NOTICES.md) for source attribution.
 
 ## Media review
 
