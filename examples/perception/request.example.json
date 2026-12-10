@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "request_id": "synthetic_request_0001",
+  "sample_id": "synthetic_sample_0001",
+  "execution_mode": "offline",
+  "frame_id": "lidar",
+  "calibration_sha256": "REPLACE_WITH_SHA256_OF_YOUR_CALIBRATION_FILE_BYTES",
+  "acquisition": {
+    "sec": 1,
+    "nanosec": 250000000,
+    "clock_domain": "synthetic_example_only",
+    "source": "synthetic_example_not_a_measured_capture"
+  },
+  "synchronization": {
+    "policy": "caller_verified_bundle",
+    "source": "replace_with_your_actual_sync_method_and_evidence"
+  },
+  "cameras": {
+    "CAMERA_1": "data/scene_0001/CAMERA_1.jpg",
+    "CAMERA_2": "data/scene_0001/CAMERA_2.jpg",
+    "CAMERA_3": "data/scene_0001/CAMERA_3.jpg",
+    "CAMERA_4": "data/scene_0001/CAMERA_4.jpg"
+  },
+  "lidar": {
+    "path": "data/scene_0001/points.bin",
+    "format": "float32_xyzi_le",
+    "point_intensity_scale": "unit"
+  }
+}

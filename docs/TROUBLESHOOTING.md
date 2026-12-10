@@ -3,6 +3,7 @@
 First distinguish an offline config/test result, real ROS transport, and a newly
 connected MRP capture. A passing test in one category does not prove the others.
 Keep one simulator, one collector and one ROS bridge on the chosen ports.
+For downstream adaptation, see [the integration/AI-agent handoff guide](INTEGRATION_HELP.md).
 
 ## Core install
 
@@ -36,10 +37,50 @@ before capture. That command sends no gear, scenario or motion commands.
 LAN interface, not `127.0.0.1`; see the two-PC commands in
 [Quickstart](QUICKSTART.md). Match the bridge IP/port in both the derived MRP
 network and the client config. Restrict bridge access to the simulator PC.
+Verify the actual listener with `ss -ltn 'sport = :9090'`; older rosbridge/
+Autobahn versions can bind all interfaces even when a loopback address was
+requested. An address in the launch command is not a security guarantee.
 
 **Messages work but files never appear.** SaveSensorData writes on the
 simulator machine. A WebSocket does not transfer those files. Use a local or
 explicit shared filesystem and check the configured `SensorData` directory.
+
+**Ego arrives but SaveSensorData/ScenarioLoad does nothing.** Publisher and
+Subscriber connections are separate in MRP. On a ROS host, inspect
+`rosnode info /rosbridge_websocket` (use the actual bridge node name) or
+`rostopic info /SaveSensorData` and `/ScenarioLoad`. An advertised topic from
+the client is not proof that MRP is subscribed. The native capture needs the
+MRP subscriber; fresh Ego alone is insufficient. Use a same-build saved full
+ROS network and review its actual Connect state. A full original profile
+restored the subscribers in the connected `26.R1.H3` check after a sparse
+profile had not. The default generator now preserves the full layout; do not
+use experimental `--minimal` as the first recovery step. This does not establish
+that every connection failure has the same cause.
+`doctor --live` also reports `command_connections`: absent subscribers are
+`false`, query failures are `null` with a diagnostic error. It does not turn
+fresh Ego alone into a claim that capture is ready or automatically reconnect
+the simulator on your behalf.
+
+**Capture worked until ScenarioLoad.** Scenario loading and network teardown/
+reconnection are asynchronous. An earlier implementation requested post-load
+Park before confirming fresh expected pose; both reload and no-reload attempts
+failed. The tested static-capture sequence
+uses the full same-build Ego sidecar, `capture.load_network: true`, a 4 s settle
+interval and fresh expected Ego-pose evidence before post-load Park requests.
+Vehicle, pedestrian and mixed-object scenes then captured successfully (3/3).
+This lifecycle revision resolved that tested sequence; it does not establish
+the vendor's internal cause or guarantee a fixed wait on every host. Restore
+the reviewed connection before retrying a failed campaign in a new output
+session. Do not keep resending saves without an MRP subscriber or assume that
+disabling network reload is a verified fix.
+
+**Launcher lists/maps are blank despite installed assets.** Inspect launcher
+errors, account entitlement and host clock before deleting installed bundles.
+One workstation had a roughly nine-hour clock error; after correcting the host
+clock and restarting, its catalogs returned. That is a recorded local case,
+not proof that all empty catalogs are clock-related. A clock correction can
+disrupt ROS and synchronization services: stop test workloads first, preserve
+your account settings and follow your system administrator's time policy.
 
 ## Native sensor capture
 
@@ -116,3 +157,8 @@ continuing. A disconnected bridge cannot confirm Park. Do not treat process
 exit or a stale zero-speed message as proof the vehicle stopped. Only
 framework-owned processes are stopped; other stacks remain the operator's
 responsibility.
+
+If the issue is still unclear, preserve the failed result directory, reproduce
+the smallest boundary and use the [handoff checklist](INTEGRATION_HELP.md).
+Do not make a result pass by removing its failed evidence or disabling a check
+without documenting what the new test no longer establishes.

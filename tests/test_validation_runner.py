@@ -5,6 +5,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from morai_reliable.validation.processes import OwnedProcesses
 from morai_reliable.validation.runner import run_campaign
@@ -72,6 +73,7 @@ class RunnerTests(unittest.TestCase):
     def _live_config(self, directory):
         config = json.loads((ROOT / "configs/validation/live.example.json").read_text())
         config["scenarios"][0]["simulator_name"] = "my_mock_scene"
+        config["scenarios"][0]["load_settle_s"] = 0
         path = directory / "config.json"
         path.write_text(json.dumps(config))
         return path
@@ -96,6 +98,18 @@ class RunnerTests(unittest.TestCase):
             self.assertEqual(backend.park_calls, 1)
             self.assertEqual(rows[0]["verdict"], "SUCCESS")
             self.assertEqual(rows[0]["cleanup_status"], "VERIFIED")
+
+    def test_network_preservation_is_explicit_build_specific_option(self):
+        with tempfile.TemporaryDirectory() as directory:
+            directory = Path(directory)
+            path = self._live_config(directory)
+            config = json.loads(path.read_text())
+            config["scenarios"][0]["load_network"] = False
+            path.write_text(json.dumps(config))
+            backend = FakeAdapter()
+            run_campaign(path, directory / "out", live=True, allow_motion=True,
+                         adapter=backend, telemetry_factory=lambda *_: FakeSource())
+            self.assertEqual(backend.loaded, [("my_mock_scene", False)])
 
     def test_cleanup_failure_does_not_invent_driving_failure_or_continue(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -199,6 +213,45 @@ class RunnerTests(unittest.TestCase):
             events = [json.loads(line) for line in (directory / "out/my_mrp_scene/events.jsonl").read_text().splitlines()]
             stages = [entry["stage"] for entry in events if entry["event"] == "COMMAND_START"]
             self.assertEqual(stages, ["stack", "prepare"])
+
+    def test_backend_and_custom_load_hook_settle_before_pose_and_stack(self):
+        for custom_load in (False, True):
+            with self.subTest(custom_load=custom_load), tempfile.TemporaryDirectory() as directory:
+                directory = Path(directory)
+                path = self._live_config(directory)
+                config = json.loads(path.read_text())
+                config["scenarios"][0].update(load_settle_s=0.25,
+                                               expected_start={"x": 0, "y": 0, "timeout_s": 1})
+                if custom_load:
+                    config["commands"]["load"] = [["user-reviewed-load-hook"]]
+                path.write_text(json.dumps(config))
+                order = []
+
+                class ObservedAdapter(FakeAdapter):
+                    def load_scenario(self, name, load_network=True):
+                        order.append("backend_load")
+                        super().load_scenario(name, load_network)
+
+                    def snapshot_state(self):
+                        order.append("pose")
+                        return {"x": 0, "y": 0, "ego_received_monotonic": time.monotonic()}
+
+                def commands(_config, stage, *args, **kwargs):
+                    order.append("hook_" + stage)
+
+                def settle(seconds):
+                    self.assertEqual(seconds, 0.25)
+                    order.append("settle")
+
+                with patch("morai_reliable.validation.runner._commands", side_effect=commands):
+                    with patch("morai_reliable.validation.runner.time.sleep", side_effect=settle):
+                        rows = run_campaign(path, directory / "out", live=True, allow_motion=True,
+                                            adapter=ObservedAdapter(), telemetry_factory=lambda *_: FakeSource())
+                self.assertEqual(rows[0]["verdict"], "SUCCESS")
+                load = "hook_load" if custom_load else "backend_load"
+                self.assertLess(order.index(load), order.index("settle"))
+                self.assertLess(order.index("settle"), order.index("pose"))
+                self.assertLess(order.index("pose"), order.index("hook_stack"))
 
 
 if __name__ == "__main__":

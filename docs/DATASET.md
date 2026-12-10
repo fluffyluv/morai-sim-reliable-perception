@@ -12,7 +12,7 @@ redistribute the simulator, its maps, asset catalog, or licensed scenario pack.
 ## 1. MRP is not the expired competition MR installation
 
 The development machine used two separate launcher installations. The historical
-competition MR build was 25.S4.MolitComp03; the personal MRP reference build was
+competition MR build was 25.S4.MolitCamp03; the personal MRP reference build was
 26.R1.H3. These build labels are evidence, not a requirement that a future reader
 must find that exact old build.
 
@@ -22,6 +22,7 @@ must find that exact old build.
 | Asset availability | Verify in MRP; an accepted DataID can still produce no visible actor |
 | Heading offset | Zero; do not apply the competition MR -1.347 degree correction |
 | Scenario sidecar | `EgoNetwork/<scenario>_MN.json`, only Ego `UNIQUEID=0` |
+| Active network | Connect before the campaign; each scene loads the generated same-build Ego sidecar by default |
 | Simulator network | Configure separately; do not reload Simulator `UNIQUEID=-100` per scene |
 | Save request | `is_custom_file_name=false`, empty custom filename and directory |
 | Saved RGB | `CAMERA_n/<timestamp>_Intensity.png` in the observed MRP profile |
@@ -50,7 +51,9 @@ native SaveSensorData annotation export. Do not substitute that profile here.
    `/SaveSensorData`, `/Ego_topic`, `/Object_topic`, `/ctrl_cmd`, and the configured
    MORAI EventCmd service. Collision observation is useful and should be enabled.
 5. Save the Ego ROS network profile from that same build. The generator extracts
-   the `UNIQUEID=0` entry, excluding the Simulator entry even if the GUI added it.
+   the full `UNIQUEID=0` interface list and its vendor layout, excluding the
+   Simulator entry even if the GUI added it. Do not reduce the vendor list to
+   the few rows the client calls unless you are explicitly testing that behavior.
 6. Set weather and time in MRP and verify a manual save creates the expected
    images, point file and native GT. The collector does not claim that changing
    a config string changes the actual simulator weather.
@@ -77,7 +80,8 @@ alone does not transfer native sensor files to the Python machine.
 
 ## 3. Generate an offline campaign
 
-Edit [`mrp_static.example.json`](../configs/dataset/mrp_static.example.json):
+Copy [`mrp_static.example.json`](../configs/dataset/mrp_static.example.json)
+to `local/dataset.json`, then edit your copy:
 
 - Replace `map_name` with the exact saved scenario map name.
 - `simulator` must explicitly name `MRP`; case variants such as `mrp` are accepted
@@ -86,6 +90,8 @@ Edit [`mrp_static.example.json`](../configs/dataset/mrp_static.example.json):
   already captured manifest does not bypass its checksum contract.
 - Point `network_template` and each template `path` at your local files. These
   paths are relative to the **config file**, not the shell working directory.
+  For the `local/` layout above, use `"mrp_ego_ros.json"` and
+  `"mrp_layout_a.json"`, not the shared example's `../../local/` prefixes.
 - Set `scenes_per_template`, the seed and a unique prefix.
 - Give each source layout an explicit `train`, `val` or `test` split. The same
   source/layout group is not allowed in different splits.
@@ -93,7 +99,7 @@ Edit [`mrp_static.example.json`](../configs/dataset/mrp_static.example.json):
 
 ```bash
 morai-rp dataset generate \
-  --config configs/dataset/mrp_static.example.json \
+  --config local/dataset.json \
   --output work/campaign
 ```
 
@@ -132,6 +138,17 @@ morai-rp dataset capture \
   --config local/mrp.json \
   --output work/captures
 ```
+
+The tested default is `capture.load_network: true`, using the generated
+same-build full Ego interface list while excluding the Simulator entry.
+`capture.settle_s: 4.0` allows scene/reconnection settling; the collector then
+waits for fresh expected Ego pose before its post-load Park requests. Vehicle,
+pedestrian and mixed-object static scenes completed this sequence in connected
+MRP `26.R1.H3`. This is a tested lifecycle, not a claim that four seconds always
+suffices on every host. Keep the reviewed ROS network connected before starting.
+Earlier immediate-Park and no-network-reload trials failed; disabling reload
+is not the recommended workaround. Both options remain explicit for testing
+other builds, and changed capture inputs require a new campaign/output.
 
 The collector installs only its own hashed campaign names. An existing
 same-named simulator scenario with different content causes a clear error,
@@ -293,9 +310,13 @@ pretrained model or a universal nuScenes-format dataset.
   The other two views had no matching annotated actor in that snapshot. The
   exact source hashes, tested scope and limitations are recorded in
   [`mrp_native_contract_verification.json`](../results/mrp_native_contract_verification.json).
-- A newly captured MRP campaign is not claimed until a connected live test is
-  actually run and its report is published. Offline generation and fake-backend
-  tests do not establish live interoperability for an untested MRP version.
+- A newly connected MRP `26.R1.H3` static campaign completed vehicle,
+  pedestrian and mixed-object scenes (3/3) with the revised load/settle/fresh
+  pose/Park lifecycle and full Ego sidecars. See
+  [`mrp_connected_verification.json`](../results/mrp_connected_verification.json).
+  This is native file/schema and lifecycle evidence, not a claim that every
+  GT box, actor placement or later model detection is correct. Review your own
+  images/projections before scaling to another map, asset set or MRP version.
 
 The extraction preserves contracts learned in the original collector's
 `ros_scenario_autocapture_poc.py`, `run_base5_capture.py`,

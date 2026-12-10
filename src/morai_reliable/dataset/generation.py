@@ -12,6 +12,7 @@ import random
 import re
 
 from .common import atomic_json, canonical_mrp, read_json, sha256
+from ..simulator.network import interface_config
 
 
 def _tokens(pointer):
@@ -49,7 +50,11 @@ def _sample(rule, rng):
 
 
 def ego_only_network(document):
-    """Do not reload Simulator UNIQUEID=-100 together with the Ego sidecar."""
+    """Keep the full Ego layout but omit Simulator rows from a scene sidecar.
+
+    Unlike the standalone Network profile loaded by the operator, the scenario
+    sidecar applies only to Ego. No Ego interface, order, or metadata is removed.
+    """
     entries = document.get("egoNetworkData")
     if not isinstance(entries, list):
         raise ValueError("Save a ROS Ego Network profile from the same MRP build")
@@ -59,15 +64,18 @@ def ego_only_network(document):
         raise ValueError("Exactly one Ego UNIQUEID=0 network entry is required")
     topics = set()
     for interface in ego[0].get("listEgoNetworkInfo", []):
-        for key in ("config", "EgoCtrlConfig"):
-            config = interface.get(key, {}).get("rosConfig", {})
-            if config.get("RosMessageOnOff", True):
-                topics.add(config.get("Topic"))
+        config = interface_config(interface)
+        ros = config.get("rosConfig", {})
+        if (interface.get("netType", 3) == 3 and config.get("commType", 3) == 3
+                and ros.get("RosMessageOnOff", True)):
+            topics.add(ros.get("Topic"))
     required = {"/ScenarioLoad", "/SaveSensorData", "/Ego_topic", "/Object_topic", "/ctrl_cmd"}
     missing = required - topics
     if missing:
         raise ValueError("Network template misses enabled ROS topics: {}".format(sorted(missing)))
-    return {"egoNetworkData": ego}
+    result = copy.deepcopy(document)
+    result["egoNetworkData"] = ego
+    return result
 
 
 def expected_parent_uids(document):

@@ -1,0 +1,14 @@
+{
+  "execution_mode": "offline",
+  "frame_id": "lidar",
+  "samples": {
+    "synthetic_sample_0001": {
+      "acquisition": {
+        "sec": 1,
+        "nanosec": 250000000,
+        "clock_domain": "synthetic_example_only",
+        "source": "synthetic_example_not_a_measured_capture"
+      }
+    }
+  }
+}

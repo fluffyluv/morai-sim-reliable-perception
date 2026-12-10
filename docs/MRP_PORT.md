@@ -1,0 +1,84 @@
+# From competition MR to personal MRP
+
+The paper used **MR `25.S4.MolitCamp03`**, the competition build. The public
+framework targets **MRP `26.R1.H3`**, the personal build. This is a port of the
+capture/validation tools and reference detector integration, not a rerun of the
+paper's training set, AP comparisons or competition drives.
+
+## What changes at the simulator boundary
+
+| Boundary | Public MRP behavior |
+| --- | --- |
+| Launcher, license, map and vehicle assets | Supplied by the user, from an available MRP installation. Neither old MR packages nor a license are distributed. |
+| ROS messages | Matching official MRP `morai_msgs` revision; do not reuse an old MR `CtrlCmd` definition. |
+| Evaluator telemetry | Native `/Ego_topic` and `/CollisionData`, not the competition vehicle-status relay. |
+| Heading | Raw MRP Ego heading with 0° correction. The historical MR −1.347° correction is not carried over. |
+| Data acquisition | ROS `ScenarioLoad`/`SaveSensorData` commands and native files on the simulator filesystem. This does not require converting a user's live UDP sensor pipeline to ROS. |
+| Network profile | Derive from the same-build vendor save, preserving its full layout by default. Confirm actual subscriptions, not just Ego publication. |
+| Sensor calibration | Derive from the exact loaded sensor JSON; matching camera names alone do not establish extrinsic or FOV equivalence. |
+| Driving stack | User-supplied interfaces and process hooks. The historical Autoware, controller, tracker and map-prediction nodes are not implicitly installed. |
+
+The reference four-camera/LiDAR capture setup is not a full driving sensor
+setup. A live stack may also require GNSS/IMU, odometry/TF and explicit control
+mode/gear selection. The framework does not create these from evaluator
+telemetry automatically.
+
+## Connected check on 2026-12-10
+
+A licensed MRP `26.R1.H3` session with Ioniq5 on K-City was connected to the
+matching ROS bridge. With Ego in P at rest, two native saves completed: a
+warm-up and an accepted background capture. Each contained four readable RGB
+PNGs and a 19,200-point float32 XYZI scan. Native GT was empty as expected for
+the selected scene with no actors. Fresh Ego telemetry confirmed standstill.
+
+The full same-build `ros.json` restored `/SaveSensorData` and `/ScenarioLoad`
+subscriptions after the earlier sparse profile had failed to restore them.
+Initial scenario-load attempts failed during subscriber/service reconnection;
+disabling network reload did not resolve them. Sparse row layout therefore has
+not been established as the root cause. The revised capture lifecycle uses
+generated same-build **Ego-only full interface lists**, `load_network: true`,
+a 4 s settle interval and fresh expected Ego-pose evidence before post-load Park
+requests. Vehicle, pedestrian and mixed-object static scenes then completed
+native capture **3/3**. This tested sequence used no per-scene Simulator entry
+and no controller. It resolves the observed acquisition sequence, not the
+vendor's internal reconnect mechanism or all future timing conditions.
+
+The final collector code was exercised again on all three layouts, including
+new post-settle Ego observations, pose receipts and verified shutdown Park.
+The first accepted campaign also passed native-coordinate projection checks
+over 136 matching corners (maximum 0.317 px screen discrepancy), followed by
+export, three-frame GPU inference and qualitative camera/BEV inspection.
+A model-once worker handled two of those frames in one process with exactly
+the same boxes, classes and scores as offline inference. These GPU checks used
+the public locked Python source and retained matching operation binaries;
+they are not a clean GPU-image build or a real-time driving measurement.
+
+The campaign establishes connected scenario loading, native file/expected actor
+checks and static acquisition, **not complete object-label quality, cross-build
+detector accuracy, online perception-to-planner delivery or a closed-loop
+driving success**. See [Verification](TESTING.md) for subsequent checks and
+remaining boundaries.
+
+A subsequent read-only `morai-rp.external-stack/v1` probe observed actual
+`morai_msgs/EgoVehicleStatus` and `morai_msgs/CollisionData` messages, recording
+their types, header frames and local receipt freshness. The real roslibpy
+Mapping response exposed a serialization bug that was fixed and regression
+tested. This does not establish detector/planner readiness or sensor latency.
+The compact connected evidence is
+[`mrp_connected_verification.json`](../results/mrp_connected_verification.json).
+
+## Before claiming a port works on your installation
+
+1. Confirm same-build messages and fresh telemetry with `doctor --live`.
+2. Confirm the actual SaveSensorData and ScenarioLoad subscriptions.
+3. Capture one reviewed object-bearing scene and inspect native GT projection
+   in the camera views. A background frame cannot validate object annotation.
+4. Export using the loaded calibration and explicit point-intensity scale.
+5. Inspect offline inference separately from native GT checks.
+6. For driving, connect your live stack through the
+   [external-stack interface](VALIDATION.md), then perform a supervised
+   low-speed case before any campaign.
+
+Record the repository commit, MRP build, sensor profile and test kind. A passed
+synthetic replay, a preserved native frame and a new connected drive answer
+different questions and should not share one undifferentiated "validated" label.

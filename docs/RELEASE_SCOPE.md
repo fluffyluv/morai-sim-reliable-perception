@@ -18,8 +18,20 @@ GPU integration source; clone this repository for that integration.
 - A separately installable Python package for MRP network preparation, scenario
   generation from user-owned templates, native sensor capture, checked export,
   calibration conversion and stack-independent validation.
+- A user-stack integration boundary for owned process start/stop, finite
+  readiness and route preparation, controller start and optional recording.
+  Planning/control can stay in a separate workspace or private repository.
+- An opt-in versioned ROS1 topic/frame contract and read-only rosbridge probe,
+  with per-case readiness receipts. It checks declared pre-start observations,
+  not acquisition synchronization, TF connectivity, units or safe trajectories.
+- A transport-neutral 3D detection payload contract and offline BEVFusion JSONL
+  converter, requiring caller-declared frame and acquisition-time provenance.
+  No online inference server, tracking identities or invented velocities are
+  supplied by that converter.
 - A pinned, optional BEVFusion reference with training, evaluation and offline
-  inference entry points, plus dependency/source notices.
+  inference entry points, a model-once single-frame stdio adapter, and
+  dependency/source notices. It does not include a ROS sensor receiver or a
+  detector-to-planner publisher.
 - An email-based request process for dataset files and trained weights.
 
 No raw dataset, checkpoint, TensorRT engine, bag, simulator binary, map, or full
@@ -29,9 +41,13 @@ online detector-to-planner bridge, Autoware distribution, or the historical
 competition tracking/prediction nodes. Paper descriptions of those components
 must not be mistaken for bundled executable modules.
 
-The current target is personal MRP 26.R1.H3 with its matching message schema.
-Historical MR competition results remain evidence for their recorded revisions,
-not claims that a new MRP run reproduces their scores. Read
+The original paper runtime was competition MR `25.S4.MolitCamp03`. The public
+capture/validation core is ported to personal MRP `26.R1.H3` with its matching
+message schema. A newly connected three-scene static native-capture campaign
+and read-only telemetry probe have been checked, but these are not a new
+closed-loop driving result. Historical MR competition results
+remain evidence for their recorded revisions, not claims that a new MRP run
+reproduces their scores. Read [the port record](MRP_PORT.md) and
 [the test boundaries](TESTING.md) before treating this as a turnkey system.
 See [third-party notices](../THIRD_PARTY_NOTICES.md) for source attribution.
 

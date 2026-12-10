@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import struct
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 import zlib
@@ -77,7 +78,8 @@ class FakeBackend:
         write_native(self.sensor_root, "26-01-01-00-00-00-{:06d}".format(self.saves))
 
     def snapshot_state(self):
-        return {"ego": {"position": {"x": 0, "y": 0, "z": 0}}, "collision_ids": []}
+        return {"ego": {"position": {"x": 0, "y": 0, "z": 0}}, "collision_ids": [],
+                "ego_received_monotonic": time.monotonic()}
 
     def park_and_check(self, timeout_s):
         return {"park_verified": not self.fail_park, "speed_mps": 0, "gear": 1}
@@ -164,6 +166,47 @@ class DatasetTests(unittest.TestCase):
         bad["egoNetworkData"][0]["listEgoNetworkInfo"].pop()
         with self.assertRaises(ValueError):
             ego_only_network(bad)
+
+    def test_scene_sidecar_keeps_full_ego_list_and_metadata(self):
+        source = network_fixture()
+        source['vendor_extension'] = {'keep': True}
+        ego = source['egoNetworkData'][0]
+        ego['frameRate'] = 50
+        ego['listEgoNetworkInfo'].insert(2, {'PUBSUB_TYPE': 259, 'netType': 3,
+            'config': {'commType': 3, 'rosConfig': {'Topic': '/SetTrafficLight',
+                                                   'RosMessageOnOff': False}}})
+        before = json.dumps(source, sort_keys=True)
+        sidecar = ego_only_network(source)
+        self.assertEqual(sidecar['egoNetworkData'], [ego])
+        self.assertEqual(sidecar['vendor_extension'], {'keep': True})
+        self.assertEqual(json.dumps(source, sort_keys=True), before)
+        sidecar['egoNetworkData'][0]['frameRate'] = 10
+        self.assertEqual(source['egoNetworkData'][0]['frameRate'], 50)
+
+    def test_scene_sidecar_checks_effective_control_config_not_placeholder(self):
+        source = network_fixture()
+        ctrl = source['egoNetworkData'][0]['listEgoNetworkInfo'][-1]
+        ctrl['PUBSUB_TYPE'] = 771
+        ctrl['EgoCtrlConfig'] = {'commType': 3, 'rosConfig': {
+            'Topic': '/wrong_control_topic', 'RosMessageOnOff': True}}
+        # The inactive generic config still contains /ctrl_cmd; it must not
+        # satisfy the Ego control interface requirement.
+        with self.assertRaisesRegex(ValueError, '/ctrl_cmd'):
+            ego_only_network(source)
+
+    def test_scene_sidecar_rejects_disabled_or_non_ros_required_interface(self):
+        for field, value in (('enabled', False), ('netType', 1), ('commType', 1)):
+            with self.subTest(field=field):
+                source = network_fixture()
+                interface = source['egoNetworkData'][0]['listEgoNetworkInfo'][0]
+                if field == 'enabled':
+                    interface['config']['rosConfig']['RosMessageOnOff'] = value
+                elif field == 'netType':
+                    interface[field] = value
+                else:
+                    interface['config'][field] = value
+                with self.assertRaisesRegex(ValueError, '/ScenarioLoad'):
+                    ego_only_network(source)
 
     def test_missing_json_pointer_cannot_invent_schema(self):
         with self.assertRaises(KeyError):
@@ -276,8 +319,9 @@ class DatasetTests(unittest.TestCase):
             scenario_dir.mkdir()
             sensor_dir.mkdir()
             backend = FakeBackend(sensor_dir)
-            backend.snapshot_state = lambda: {"ego": {"position": {"x": 0, "y": 0}}, "collision_ids": [101]}
-            with self.assertRaises(RuntimeError):
+            backend.snapshot_state = lambda: {"ego": {"position": {"x": 0, "y": 0}}, "collision_ids": [101],
+                                              "ego_received_monotonic": time.monotonic()}
+            with self.assertRaisesRegex(RuntimeError, "Collision reported"):
                 capture_campaign(backend, manifest, scenario_dir, sensor_dir, root / "capture")
             self.assertEqual(backend.saves, 0)
 

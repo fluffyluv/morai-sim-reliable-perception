@@ -5,8 +5,10 @@ body:
     attributes:
       value: |
         Do not upload simulator license files, credentials, proprietary maps,
-        private data, or unreviewed recordings. A minimal synthetic example is
-        preferable. A GPU inference check is not a closed-loop driving result.
+        tokens, full bags/datasets, private paths, or unreviewed recordings.
+        A minimal synthetic example is preferable. A GPU inference check is not
+        a closed-loop driving result. See docs/INTEGRATION_HELP.md for a
+        troubleshooting and AI-agent handoff checklist.
   - type: textarea
     id: environment
     attributes:
@@ -24,6 +26,7 @@ body:
         - Native GT / calibration / export
         - BEVFusion build / training / inference
         - Validator / recording / cleanup
+        - External-stack interface / readiness / route hook
         - Documentation
     validations:
       required: true
@@ -39,3 +42,8 @@ body:
     attributes:
       label: Evidence and scope
       description: Was this synthetic replay, preserved native data, or a newly connected MRP session? Redact private paths and secrets.
+  - type: textarea
+    id: boundary
+    attributes:
+      label: Smallest failing boundary and checks already passed
+      description: For integration problems, include relevant topic types, frames, units and readiness/route behavior. Distinguish driving, telemetry and cleanup failures; note heavy CPU/GPU load if relevant.

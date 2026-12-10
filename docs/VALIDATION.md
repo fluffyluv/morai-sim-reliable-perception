@@ -5,6 +5,11 @@ planning or control, and it does not include a full Autoware installation. The
 public engine is independent of ROS and can be exercised on a CPU before you
 connect a simulator or a vehicle controller.
 
+For a versioned topic/frame contract and opt-in pre-start readiness receipt,
+see [the external-stack interface](STACK_INTERFACE.md). Ordinary command hooks
+remain supported without that additional contract. Planning/control stay in
+your workspace; you do not need to publish them to use the framework.
+
 The target is **MRP, the personal MORAI launcher used in this project**. The MR
 competition launcher, competition vehicle-status relay and competition-only
 heading correction are not used. A valid MORAI license, an available map and
@@ -89,6 +94,12 @@ clocks rather than producing a misleading pass.
    `FAILED`, or `NOT_REQUESTED`. A pose match is not proof that every NPC/object was loaded;
    without this check, new Ego messages prove connectivity only, not scene
    identity. Confirm the scene visually on the first live run.
+   `load_network` defaults to `true`; use a reviewed same-build Ego network
+   sidecar. Scene loading is asynchronous: the `SCENARIO_LOADED` event means
+   the load call returned, not that every actor and downstream module is ready.
+   Use `expected_start` for fresh start-pose evidence and your `prepare` hook
+   for stack/route readiness. The static capture lifecycle has been exercised
+   separately; it does not qualify a live user driving stack.
 3. Enter a goal in the Ego telemetry frame and choose the arrival/timeout rules.
 4. Add commands that start **your** stack and request **your** route. Existing
    planner/controller stacks must be shut down manually beforehand. The runner
@@ -216,6 +227,14 @@ available even when bag and video recording are off. Collection/initialization
 time is separated from the observed driving interval. No Drive credentials or
 automatic upload client is required. Runtime output can contain your local
 paths and scenario contents: review it before sharing.
+
+With an `external_stack` contract, each case also stores
+`external_stack_contract.json` and the prepare hook's `stack_readiness.json`.
+The result distinguishes `VERIFIED`, `FAILED`, `NOT_CHECKED` and
+`NOT_REQUESTED` readiness. `NOT_CHECKED` means an earlier step prevented the
+check. `VERIFIED` means this case's pre-start observations satisfied the
+declared contract, not that the route or model was safe. The probe does not
+turn the validator into a continuous watchdog for your whole stack.
 
 ## Integration boundary and tested status
 

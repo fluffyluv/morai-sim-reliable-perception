@@ -1,10 +1,17 @@
 **
+!LICENSE
+!NOTICE
+!THIRD_PARTY_NOTICES.md
+!src/
+!src/morai_reliable/
+!src/morai_reliable/**
 !integrations/
 !integrations/bevfusion/
 !integrations/bevfusion/**
 integrations/bevfusion/upstream/
 integrations/bevfusion/mmcv-source/
 integrations/bevfusion/**/__pycache__/
+src/morai_reliable/**/__pycache__/
 integrations/bevfusion/LOCAL_*
 integrations/bevfusion/*.pth
 integrations/bevfusion/*.engine

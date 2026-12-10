@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "verification_date": "2026-12-10",
+  "scope": "Public integration-framework extension checks; historical paper metrics are not rerun by these checks.",
+  "source_sha256": {
+    "src/morai_reliable/dataset/capture.py": "6aef65bd05e6264bf2a77b1197ba8bf1cfea8794b5bb0257182c653815d58e7f",
+    "src/morai_reliable/simulator/mrp.py": "5ae91a0845e324305c2402f8db8a1eb3fdf89a19511c2d39441687c719d588e2",
+    "src/morai_reliable/validation/runner.py": "f26fd037d3e233cf947a724f5d89c15c8cddb13e08e82b902aed44737496a32c",
+    "src/morai_reliable/validation/stack_contract.py": "de6d9a6a4d74959824810382e0ef03096e00cd5e9eab70ac2b3fd61b409629ca",
+    "src/morai_reliable/perception/contract.py": "803803f1b2f4f473e12783fe49e5cbb0ff26a854ab37e26983e1566f6fcccf16",
+    "integrations/bevfusion/serve.py": "d8ace4ff1ef051786f06e751e57f954a980b137f3df9c47e8c138831f30d3b88"
+  },
+  "cpu": {
+    "python": "3.8",
+    "unit_tests_passed": 195,
+    "tests_are_synthetic_or_mocked": true,
+    "covered_interfaces": ["external-stack schema and per-case readiness identity", "read-only ROS probe serialization", "geometric-center detection packets and timestamp provenance", "persistent-worker bounded inputs and protocol errors", "fresh post-load Ego and pose before Park", "owned-process lifecycle and shutdown evidence", "Docker build-context and notice inclusion"]
+  },
+  "clean_core_package": {
+    "sdist_to_wheel_build": "passed",
+    "new_venv_install_outside_checkout": "passed",
+    "installed_without_editable_or_PYTHONPATH": true,
+    "without_ros_or_ml_dependencies": true,
+    "core_python_files_equal_to_tested_source": 23,
+    "wheel_sha256": "d7f8e2036c1cd14bccc5d23aa5fc3d535ed2187dc6ef20acdc46822b04758196",
+    "wheel_not_distributed": true,
+    "replay_verdict_cases": 4,
+    "mock_live_readiness_and_park": "passed",
+    "pip_check": "passed",
+    "wheel_and_sdist_exact_legal_notices": "passed"
+  },
+  "connected_mrp": "mrp_connected_verification.json",
+  "persistent_detector": {
+    "status": "passed",
+    "model_ready_events": 1,
+    "requests_in_same_process": 2,
+    "exit_code": 0,
+    "input": "Two frames from the new licensed MRP three-scene static capture campaign, replayed offline",
+    "acquisition_stamp": "Explicit synthetic offline protocol metadata; not a measured acquisition clock",
+    "frame_id": "lidar",
+    "checkpoint_sha256": "f3ade1bf17375c061ea6c0284d636cfc647c98b745f4534cb365499e1394dba8",
+    "public_upstream_commit": "fe25f7a51d36e3702f961e198894580d83c4387b",
+    "runtime_source": "Public locked upstream Python, plugin, core and adapter; two prebuilt matching BEVFusion operation binaries reused from an existing compatible image",
+    "corresponding_operation_source_files_hash_equal": 14,
+    "input_checkpoint_and_adapter_bytes_unchanged": true,
+    "same_input_offline_infer_comparison": {
+      "frames": 2,
+      "box_score_and_class_arrays_equal": true,
+      "maximum_box_or_score_difference": 0.0
+    },
+    "cold_start_observation": "Approximately 90 s including startup and first-request CUDA JIT; this is not a latency/throughput benchmark. A model-loaded event alone does not establish warm CUDA inference.",
+    "nvidia_entrypoint": "Bypassed with --entrypoint python so its banner cannot contaminate stdout JSONL"
+  },
+  "remaining": [
+    {"scope": "Online sensor synchronization, time/frame conversion, calibrated Ego removal and user-stack driving qualification", "issue": "https://github.com/fluffyluv/morai-sim-reliable-perception/issues/3"},
+    {"scope": "Complete clean GPU image build on an independent machine", "issue": "https://github.com/fluffyluv/morai-sim-reliable-perception/issues/4"}
+  ],
+  "not_claimed": ["turnkey autonomous stack", "closed-loop driving success", "cross-build AP or paper-result reproduction", "full retraining convergence", "measured acquisition latency", "arbitrary unseen-object recognition or safety guarantee"]
+}

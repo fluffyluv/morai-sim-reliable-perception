@@ -195,21 +195,58 @@ def audit_capture(root, scene, class_map=None):
             "not_certified": ["ground_contact", "camera_visibility", "sensor_point_coverage", "asset_animation", "exact_exposure_time"]}
 
 
-def _confirm_pose(backend, expected, timeout_s, tolerance_m):
+def _confirm_pose(backend, expected, timeout_s, tolerance_m, *, received_after,
+                  report_path=None):
+    """Require a new post-settle Ego observation before any post-load Park RPC.
+
+    Object telemetry is retained as diagnostic evidence, not an arbitrary
+    actor-count gate. Native annotation/expected-parent checks remain separate.
+    A fresh receipt plus pose match is not a simulator scene acknowledgement.
+    """
     deadline = time.monotonic() + timeout_s
+    report = {"status": "WAITING", "reason": "no_new_ego", "received_after_monotonic": received_after,
+              "expected_xy": {"x": float(expected["x"]), "y": float(expected["y"])},
+              "tolerance_m": tolerance_m, "object_count_policy": "diagnostic_only"}
     while time.monotonic() < deadline:
         snapshot = backend.snapshot_state()
+        now = time.monotonic()
         ego = snapshot.get("ego") or {}
         position = ego.get("position") or {}
+        received = snapshot.get("ego_received_monotonic")
+        new_ego = (not isinstance(received, bool) and isinstance(received, (int, float)) and
+                   math.isfinite(received) and received_after < received <= now)
         try:
             error = math.hypot(float(position["x"]) - float(expected["x"]),
                                float(position["y"]) - float(expected["y"]))
         except (KeyError, TypeError, ValueError):
             error = float("inf")
-        if math.isfinite(error) and error <= tolerance_m:
+        objects = snapshot.get("objects") or {}
+        object_received = snapshot.get("objects_received_monotonic")
+        valid_object_receipt = (not isinstance(object_received, bool) and isinstance(object_received, (int, float))
+                                and math.isfinite(object_received) and object_received <= now)
+        counts = {}
+        for key in ("num_of_npcs", "num_of_pedestrian", "num_of_obstacle"):
+            value = objects.get(key)
+            counts[key] = value if type(value) in (int, float) and math.isfinite(value) else None
+        report.update({
+            "ego_received_monotonic": received if new_ego else None,
+            "new_ego_since_settle": bool(new_ego),
+            "pose_error_m": error if math.isfinite(error) else None,
+            "objects_received_monotonic": object_received if valid_object_receipt else None,
+            "objects_new_since_settle": bool(valid_object_receipt and object_received > received_after),
+            "object_counts": counts,
+            "reason": "pose_mismatch" if new_ego else "no_new_ego",
+        })
+        if new_ego and math.isfinite(error) and error <= tolerance_m:
+            report.update(status="READY", reason="new_ego_and_expected_xy", verified_at_monotonic=now)
+            if report_path is not None:
+                atomic_json(report_path, report)
             return snapshot
-        time.sleep(0.1)
-    raise RuntimeError("Loaded scenario Ego pose was not confirmed")
+        time.sleep(min(0.1, max(0.0, deadline - time.monotonic())))
+    report["status"] = "TIMEOUT"
+    if report_path is not None:
+        atomic_json(report_path, report)
+    raise RuntimeError("Post-load Ego readiness timed out: {}; no sensor save requested".format(report["reason"]))
 
 
 def _reject_observed_collision(backend):
@@ -258,9 +295,15 @@ def capture_campaign(backend, manifest_path, scenario_dir, sensor_data_dir, outp
     patterns = options.get("required_patterns", DEFAULT_REQUIRED)
     timeout_s = float(options.get("timeout_s", 120))
     stable_s = float(options.get("stable_s", 0.6))
-    settle_s = float(options.get("settle_s", 1.0))
+    settle_s = float(options.get("settle_s", 4.0))
+    pose_timeout_s = float(options.get("pose_timeout_s", 20.0))
+    pose_tolerance_m = float(options.get("pose_tolerance_m", 1.0))
     warmup_count = int(options.get("warmup_captures", 1))
-    if timeout_s <= 0 or stable_s < 0 or settle_s < 0 or not patterns:
+    load_network = options.get("load_network", True)
+    if not isinstance(load_network, bool):
+        raise ValueError("capture.load_network must be a JSON boolean")
+    if (not all(math.isfinite(value) for value in (timeout_s, stable_s, settle_s, pose_timeout_s, pose_tolerance_m))
+            or timeout_s <= 0 or stable_s < 0 or settle_s < 0 or pose_timeout_s <= 0 or pose_tolerance_m < 0 or not patterns):
         raise ValueError("Capture timing and required file patterns are invalid")
     if warmup_count < 0:
         raise ValueError("warmup_captures cannot be negative")
@@ -310,13 +353,19 @@ def capture_campaign(backend, manifest_path, scenario_dir, sensor_data_dir, outp
                 initial_park = backend.park_and_check(timeout_s=float(options.get("park_timeout_s", 10)))
                 if initial_park.get("park_verified") is not True:
                     raise RuntimeError("Park before scenario load could not be verified")
-                backend.load_scenario(ident, load_network=True)
-                park = backend.park_and_check(timeout_s=float(options.get("park_timeout_s", 10)))
-                if park.get("park_verified") is not True:
-                    raise RuntimeError("Park after scenario load could not be verified")
+                # The connected 26.R1.H3 pilot recovered its ROS interfaces
+                # with an Ego-only sidecar and network reload on each scene.
+                # Skipping reload is build-specific and remains opt-in.
+                backend.load_scenario(ident, load_network=load_network)
+                # ScenarioLoad is asynchronous: the first fresh Ego message
+                # may precede teardown/reconnection of the event service.
+                # Allow the configured scene-settle interval before Park RPCs.
                 time.sleep(settle_s)
-                loaded = _confirm_pose(backend, scene["expected_ego"], float(options.get("pose_timeout_s", 20)),
-                                       float(options.get("pose_tolerance_m", 1.0)))
+                settled_at = time.monotonic()
+                readiness_path = output / "readiness" / (ident + ".json")
+                loaded = _confirm_pose(backend, scene["expected_ego"], pose_timeout_s,
+                                       pose_tolerance_m, received_after=settled_at,
+                                       report_path=readiness_path)
                 park = backend.park_and_check(timeout_s=float(options.get("park_timeout_s", 10)))
                 if park.get("park_verified") is not True:
                     raise RuntimeError("Park/stationary state was not verified; no sensor save requested")
@@ -344,6 +393,7 @@ def capture_campaign(backend, manifest_path, scenario_dir, sensor_data_dir, outp
                           "layout_group": scene["layout_group"], "capture_id": capture_ident,
                           "requested_at_unix": requested_at, "files": receipts, "audit": audit,
                           "loaded_state": loaded, "park_before": park, "park_after": final_park,
+                          "post_load_readiness": str(readiness_path.relative_to(output)),
                           "post_capture_state": final_state,
                           "scenario_sha256": scene["scenario_sha256"]}
                 atomic_json(target / "capture.json", record)

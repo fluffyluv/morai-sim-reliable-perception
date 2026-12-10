@@ -1,4 +1,4 @@
-# BEVFusion reference: native MRP export to training and offline inference
+# BEVFusion reference: native MRP export, training and inference adapters
 
 This optional integration makes the detector side inspectable and runnable
 without the original competition repository. The core MRP collector and
@@ -7,9 +7,11 @@ validator do not require a GPU, PyTorch, or BEVFusion. Start with
 reference detector or inspect its detections on your captured scenes.
 
 The integration provides a source-built environment, four-camera/LiDAR input
-conversion, training, center-distance evaluation, and offline detection export.
-It is **not** a bundled Autoware stack or a live ROS detector/control bridge.
-Connecting model outputs to your online stack is a separate integration task.
+conversion, training, center-distance evaluation, offline detection export,
+and a [persistent stdio adapter](#7-persistent-single-frame-stdio-adapter).
+It is **not** a bundled Autoware stack or a ROS detector/control bridge.
+Sensor synchronization and connecting model outputs to your online stack remain
+the application's responsibility.
 
 ## What is preserved, and what is new
 
@@ -274,6 +276,118 @@ Engines are GPU/runtime-specific; no prebuilt engine is distributed. This path
 is optional and is not needed to train or use the eager reference. The public
 extraction has not yet rerun camera-engine export or reproduced the 99.9 ms
 historical benchmark, which used separately qualified runtime settings.
+
+## 7. Persistent single-frame stdio adapter
+
+[`serve.py`](../integrations/bevfusion/serve.py) loads the reference model once
+and accepts a sequence of single-frame requests. A sensor bridge can write one
+JSON line to stdin and read one response from stdout. This is a model-adapter
+building block, not a sensor receiver, ROS node, tracker, or driving controller.
+It uses the same dataset parser, `test_pipeline`, state-dict loader, thresholding
+and NMS as `run.py`; it does not define a second calibration/image pipeline.
+
+Each request names four native-resolution RGB JPEG files and one little-endian
+float32 XYZI file under an allowed `--data-root`. Set the intensity scale on
+**every request**: `unit` for `[0,1]`, or `ros255` for `[0,255]`. The adapter
+validates it and normalizes a private temporary copy once. It does not rewrite
+the input bundle or recompress JPEGs. The four camera keys and decoded sizes
+must match the loaded same-sensor calibration; request paths cannot be absolute,
+traverse `..`, or follow file/parent symlinks.
+
+Use the [request example](../examples/perception/request.example.json) as a
+shape, not a ready-made live observation. Supply the actual relative paths,
+sample/request IDs, LiDAR `frame_id`, calibration file SHA256, and declared
+`execution_mode` (`offline`, `replay`, or `live`). `calibration_sha256` identifies
+the exact calibration file bytes loaded at startup, not merely a filename.
+The startup `ready` record on stderr reports that hash.
+
+For a frame converted by `prepare_dataset.py`, find its row in
+`work/bevfusion_data/infos/{train,val,test}.json`. Copy its `images[CAMERA_n].img_path`
+values into `cameras`, its `lidar_points.lidar_path` into `lidar.path`, and its
+`sample_idx` as a string into `sample_id`. Those paths are relative to the
+derived data root mounted at `/data`. Converted `points.bin` already has unit
+intensity, so select `point_intensity_scale: unit`, not `ros255` again. Compute
+the calibration identity with `sha256sum local/calibration.json`. The infos row
+does not supply trustworthy acquisition time; provide retained capture metadata
+separately. Synthetic stamps are only appropriate for an explicitly labelled
+offline protocol smoke test, never a latency measurement or live observation.
+
+Acquisition time and clock provenance are mandatory. The caller must assemble
+a synchronized, immutable bundle and identify its method in
+`synchronization: {"policy": "caller_verified_bundle", "source": "..."}`.
+This declaration records responsibility; it does **not** verify physical sensor
+synchronization. Do not infer exposure time from a filename or replace it with
+the adapter's current clock. The example's timestamp is explicitly synthetic.
+
+For a replay smoke test after reviewing `work/request.json`, keep the model
+alive for all requests in the input stream:
+
+```bash
+set -o pipefail
+python -c 'import json; print(json.dumps(json.load(open("work/request.json"))))' | \
+docker run --rm -i --entrypoint python --gpus all \
+  -v "$PWD/work/bevfusion_data:/data:ro" \
+  -v "$PWD/local/calibration.json:/calibration.json:ro" \
+  -v "$PWD/local/weights:/weights:ro" \
+  -v "$PWD/work/model:/work" \
+  morai-reliable-bevfusion:cu128 \
+  serve.py --data-root /data --calibration /calibration.json \
+    --frame-id lidar --checkpoint /weights/E12_best.pth --amp \
+  > work/model/adapter_responses.jsonl
+```
+
+`--entrypoint python` bypasses the inherited NVIDIA image startup banner, which
+would otherwise pollute stdout before the adapter starts. For an interactive
+bridge, start the same container with `-i` (not `-t`), keep
+its stdin open, send one request, await its response, and then submit the next
+fresh frame. Do not launch a new container/model for each frame. The adapter
+processes sequentially without an application-level queue or retry/replay of
+previous detections; the OS pipe can still buffer writes if a caller floods it.
+The bridge owns backpressure, stale-frame rejection and shutdown policy.
+
+The stderr `ready` event means the model and input pipeline were constructed,
+not that every CUDA kernel is warm. A cold first request can trigger JIT
+compilation and take minutes; one retained-image check took about 90 s for
+startup plus its two-request run. This is not an inference-latency benchmark.
+Run a qualified offline probe bundle first, wait for its successful response,
+and only then mark the surrounding bridge ready. Adjust the external stack's
+probe and command timeouts for cold compilation rather than using short default
+timeouts or publishing the probe as a live observation.
+
+Responses are one-line objects with `schema_version`, `request_id`, `status`,
+and either `packet` or `error`. A successful `packet` follows the
+[v1 perception interface](PERCEPTION_INTERFACE.md). Acquisition time is kept
+unchanged; receipt and processing start/finish use a separately named adapter
+monotonic clock. These processing stamps include input validation/snapshot
+preparation and must not be treated as model-only latency or subtracted from
+an unrelated acquisition clock. Python/native model logs go to stderr rather
+than the response stream. EOF exits cleanly. Input validation errors return an
+error response; inference failures return an error and terminate the process,
+without returning an old frame's detections.
+
+Resource limits are explicit and adjustable: `--max-points 2000000`,
+`--max-image-bytes 16777216` per JPEG, and `--max-line-bytes 65536` for the
+request line. Native calibration is additionally limited to 16 million pixels
+per view. These bounds contain file/memory work, not detection-quality or
+driving-safety thresholds. Use a read-only data mount and unique bundle paths;
+do not modify files until the response arrives. A local sensor bridge is the
+intended caller; this stdio process is not an authenticated remote service.
+
+CPU tests exercise real tiny JPEG/XYZI snapshots with a mock pipeline/model,
+including repeated requests, intensity policy, time preservation, containment,
+malformed/oversized inputs, output separation and failure behavior. This does
+not establish inference speed, sensor-bridge timing, online tracking or a
+perception-driven closed-loop result.
+
+A retained-image GPU check also returned two valid responses in one model
+process for newly captured MRP inputs. The public locked upstream Python and
+public integration sources were mounted read-only. Two existing compiled
+upstream operation binaries were reused; the 14 corresponding Python/C++/CUDA
+source files matched the public checkout. Acquisition stamps were explicitly
+synthetic **offline protocol-smoke metadata**, not recovered capture times or
+latency evidence. This is not a clean Docker build, a live sensor bridge, an
+accuracy test, or a driving result. Refer to [tested scope](TESTING.md) for the
+verification record and remaining boundaries.
 
 ## Verification boundary
 

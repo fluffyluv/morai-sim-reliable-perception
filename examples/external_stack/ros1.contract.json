@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "interface": "morai-rp.external-stack/v1",
+  "stack_id": "replace-with-your-stack-and-revision",
+  "description": "Illustrative topic names/types, not an installed driving stack. Edit every channel to match your sensor bridge, detector, localization, planner and controller. Directions are from your stack's perspective. Units are declarations, not automatically verified conversions.",
+  "frames": {
+    "map": "map",
+    "ego": "base_link",
+    "lidar": "lidar",
+    "camera_front": "camera_front"
+  },
+  "channels": [
+    {
+      "id": "lidar",
+      "topic": "/sensors/lidar/points",
+      "message_type": "sensor_msgs/PointCloud2",
+      "frame_id": "lidar",
+      "direction": "input",
+      "required_before_start": true,
+      "max_age_s": 1.0,
+      "units": {"xyz": "m"}
+    },
+    {
+      "id": "camera_front",
+      "topic": "/sensors/camera/front/image_raw",
+      "message_type": "sensor_msgs/Image",
+      "frame_id": "camera_front",
+      "direction": "input",
+      "required_before_start": true,
+      "max_age_s": 1.0
+    },
+    {
+      "id": "localization",
+      "topic": "/localization/odometry",
+      "message_type": "nav_msgs/Odometry",
+      "frame_id": "map",
+      "direction": "input",
+      "required_before_start": true,
+      "max_age_s": 1.0,
+      "units": {"position": "m", "linear_velocity": "m/s", "angular_velocity": "rad/s"}
+    },
+    {
+      "id": "detections",
+      "topic": "/perception/detections",
+      "message_type": "vision_msgs/Detection3DArray",
+      "frame_id": "base_link",
+      "direction": "output",
+      "required_before_start": true,
+      "max_age_s": 2.0,
+      "units": {"position": "m", "dimensions": "m"}
+    },
+    {
+      "id": "trajectory",
+      "topic": "/planning/path",
+      "message_type": "nav_msgs/Path",
+      "frame_id": "map",
+      "direction": "output",
+      "required_before_start": true,
+      "max_age_s": 2.0,
+      "units": {"position": "m"},
+      "description": "An illustrative path output only. Replace with your typed, controller-consumable trajectory; a nav_msgs/Path alone does not encode target speeds."
+    },
+    {
+      "id": "control",
+      "topic": "/ctrl_cmd",
+      "message_type": "morai_msgs/CtrlCmd",
+      "frame_id": null,
+      "direction": "output",
+      "required_before_start": false,
+      "description": "Controller is started after readiness, so this channel is declared but not required before start. Confirm command modes and units in your controller and MORAI build."
+    }
+  ]
+}
